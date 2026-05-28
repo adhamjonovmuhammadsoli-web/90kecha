@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#070b18" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="90 Kecha – Tahajjud muborak safaringiz" />
+  <title>90 Kecha</title>
+
+  <!-- ═══════════════════════════════════════════
+       CSS Fayllar (tartib muhim)
+  ═══════════════════════════════════════════ -->
+  <link rel="stylesheet" href="variables.css" />
+  <link rel="stylesheet" href="base.css" />
+  <link rel="stylesheet" href="components.css" />
+  <link rel="stylesheet" href="screens.css" />
+  <link rel="stylesheet" href="animations.css" />
+</head>
+<body>
+
+  <!-- ╔═══════════════════════════════════════╗
+       ║         YULDUZLAR FONI                ║
+       ╚═══════════════════════════════════════╝ -->
+  <canvas id="stars-canvas" aria-hidden="true"></canvas>
+
+  <!-- ╔═══════════════════════════════════════╗
+       ║         ASOSIY APP KONTEYNER          ║
+       ╚═══════════════════════════════════════╝ -->
+  <div id="app">
+
+    <!-- ─── ONBOARDING EKRANI ─── -->
+    <div id="screen-onboarding" class="screen" role="main">
+      <div class="onboarding-container">
+
+        <!-- Slide 1 -->
+        <div class="ob-slide active" data-slide="0">
+          <div class="ob-illustration">
+            <svg viewBox="0 0 200 200" class="ob-moon-svg" aria-hidden="true">
+              <defs>
+                <radialGradient id="moonGrad1" cx="40%" cy="40%">
+                  <stop offset="0%" stop-color="#f0d080" />
+                  <stop offset="100%" stop-color="#c8a044" />
+                </radialGradient>
+                <filter id="moonGlow1">
+                  <feGaussianBlur stdDeviation="8" result="blur" />
+                  <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+              </defs>
+              <circle cx="100" cy="100" r="60" fill="url(#moonGrad1)" filter="url(#moonGlow1)" opacity="0.9"/>
+              <circle cx="125" cy="85" r="48" fill="#070b18"/>
+            </svg>
+          </div>
+          <div class="ob-text">
+            <h1 class="ob-title">90 <span class="gold-text">Kecha</span></h1>
+            <p class="ob-subtitle">Tahajjud salohiyatini kashf eting</p>
+            <p class="ob-desc">
+              Kechaning eng go'zal lahzasida Alloh bilan yakkama-yakka uchrashing.
+              90 kecha davomida bu muborak odatni mustahkamlang.
+            </p>
+          </div>
+        </div>
+
+        <!-- Slide 2 -->
+        <div class="ob-slide" data-slide="1">
+          <div class="ob-illustration">
+            <div class="ob-steps-visual">
+              <div class="step-dot completed">✓</div>
+              <div class="step-line"></div>
+              <div class="step-dot active">🌙</div>
+              <div class="step-line"></div>
+              <div class="step-dot">90</div>
+            </div>
+          </div>
+          <div class="ob-text">
+            <h2 class="ob-title">Qanday ishlaydi?</h2>
+            <div class="ob-rule-list">
+              <div class="ob-rule-item">
+                <span class="ob-rule-icon">🌙</span>
+                <span>Har kecha Tahajjud o'qilgandan so'ng tasdiqlash tugmasini bosing</span>
+              </div>
+              <div class="ob-rule-item">
+                <span class="ob-rule-icon">⏰</span>
+                <span>Tasdiqlash oynasi faqat Isha dan Fajr gacha ochiq bo'ladi</span>
+              </div>
+              <div class="ob-rule-item">
+                <span class="ob-rule-icon">🔔</span>
+                <span>Ilova Tahajjud vaqtidan oldin eslatma yuboradi</span>
+              </div>
+              <div class="ob-rule-item">
+                <span class="ob-rule-icon">⭐</span>
+                <span>90 kechani ketma-ket bajaring va yo'lni yakunlang</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 3 – Qoida -->
+        <div class="ob-slide" data-slide="2">
+          <div class="ob-illustration">
+            <div class="ob-reset-visual">
+              <div class="reset-circle">⚠️</div>
+            </div>
+          </div>
+          <div class="ob-text">
+            <h2 class="ob-title danger-text">Muhim <span class="gold-text">Qoida</span></h2>
+            <div class="ob-warning-card">
+              <p class="warning-main">
+                "Agar bir kecha tark etilsa, 90 kunlik safar <strong>boshidan boshlanadi.</strong>"
+              </p>
+            </div>
+            <p class="ob-desc">
+              Bu qoida sizni chinakam intizomga undaydi. Hech bir kechani o'tkazib yubormang.
+              Allohning rahmati shu intizomga loyiq.
+            </p>
+            <button id="btn-start-challenge" class="btn btn-primary btn-large pulse-btn">
+              <span class="btn-icon">🌙</span>
+              Safarni Boshlash
+            </button>
+          </div>
+        </div>
+
+        <!-- Navigatsiya nuqtalar -->
+        <div class="ob-dots" aria-label="Sahifa ko'rsatkichi">
+          <div class="ob-dot active" data-index="0"></div>
+          <div class="ob-dot" data-index="1"></div>
+          <div class="ob-dot" data-index="2"></div>
+        </div>
+
+        <!-- Keyingi tugma -->
+        <button id="btn-ob-next" class="btn btn-outline ob-next-btn">Keyingi →</button>
+
+      </div>
+    </div><!-- /screen-onboarding -->
+
+
+    <!-- ─── HOME EKRANI ─── -->
+    <div id="screen-home" class="screen" role="main">
+      <div class="screen-content home-content">
+
+        <!-- Header -->
+        <header class="home-header">
+          <div class="header-left">
+            <span class="app-name">90 <span class="gold-text">Kecha</span></span>
+          </div>
+          <div class="header-right">
+            <div id="prayer-time-badge" class="prayer-badge">
+              <span class="badge-label">Tahajjud</span>
+              <span id="tahajjud-time-display" class="badge-time">—:——</span>
+            </div>
+          </div>
+        </header>
+
+        <!-- Oy Progress Doirasi -->
+        <div class="moon-progress-section">
+          <div class="moon-progress-wrapper" id="moon-wrapper">
+
+            <!-- SVG Progress Ring -->
+            <svg class="progress-ring" viewBox="0 0 260 260" aria-label="Progress halqa">
+              <defs>
+                <radialGradient id="moonBodyGrad" cx="45%" cy="40%">
+                  <stop offset="0%" stop-color="#ffe9a0" />
+                  <stop offset="60%" stop-color="#d4a853" />
+                  <stop offset="100%" stop-color="#8b6820" />
+                </radialGradient>
+                <filter id="glowFilter">
+                  <feGaussianBlur stdDeviation="6" result="blur"/>
+                  <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+                <filter id="softGlow">
+                  <feGaussianBlur stdDeviation="3" result="blur"/>
+                  <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+              </defs>
+
+              <!-- Orqa doira -->
+              <circle cx="130" cy="130" r="110" fill="none"
+                stroke="rgba(212,168,83,0.1)" stroke-width="3"/>
+
+              <!-- Progress izi -->
+              <circle id="progress-track" cx="130" cy="130" r="110"
+                fill="none"
+                stroke="rgba(212,168,83,0.08)"
+                stroke-width="12"
+                stroke-linecap="round"/>
+
+              <!-- Progress doirasi -->
+              <circle id="progress-ring-circle" cx="130" cy="130" r="110"
+                fill="none"
+                stroke="url(#ringGrad)"
+                stroke-width="12"
+                stroke-linecap="round"
+                stroke-dasharray="691.15"
+                stroke-dashoffset="691.15"
+                transform="rotate(-90 130 130)"
+                class="progress-circle-anim"/>
+
+              <defs>
+                <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#f0c87a"/>
+                  <stop offset="50%" stop-color="#d4a853"/>
+                  <stop offset="100%" stop-color="#8b6820"/>
+                </linearGradient>
+              </defs>
+
+              <!-- Oyning tanasi -->
+              <g id="moon-body" filter="url(#glowFilter)">
+                <!-- To'liq doira oy -->
+                <circle cx="130" cy="130" r="70" fill="url(#moonBodyGrad)" opacity="0.15" class="moon-glow-bg"/>
+                <!-- Oy yarim doirasi (crescent) -->
+                <circle cx="130" cy="130" r="58" fill="url(#moonBodyGrad)" class="moon-face"/>
+                <!-- Soya (crescent effekti) -->
+                <circle id="moon-shadow" cx="148" cy="126" r="50" fill="#070b18" class="moon-shadow"/>
+              </g>
+
+              <!-- Yulduzchalar -->
+              <g class="ring-stars" opacity="0.6">
+                <circle cx="50" cy="80" r="1.5" fill="#f0c87a" class="star-twinkle"/>
+                <circle cx="210" cy="60" r="1" fill="#f0c87a" class="star-twinkle" style="animation-delay:0.5s"/>
+                <circle cx="35" cy="160" r="1" fill="#f0c87a" class="star-twinkle" style="animation-delay:1s"/>
+                <circle cx="225" cy="175" r="1.5" fill="#f0c87a" class="star-twinkle" style="animation-delay:1.5s"/>
+                <circle cx="75" cy="220" r="1" fill="#f0c87a" class="star-twinkle" style="animation-delay:0.8s"/>
+                <circle cx="190" cy="215" r="1" fill="#f0c87a" class="star-twinkle" style="animation-delay:0.3s"/>
+              </g>
+
+            </svg>
+
+            <!-- Markaz matn -->
+            <div class="moon-center-text">
+              <div id="current-day-num" class="day-number">0</div>
+              <div class="day-label">/ 90 kecha</div>
+              <div id="streak-label" class="streak-label">Boshlash vaqti</div>
+            </div>
+
+          </div>
+        </div><!-- /moon-progress-section -->
+
+
+        <!-- Vaqt holati badge -->
+        <div id="time-status-bar" class="time-status-bar">
+          <span id="time-status-icon">🌑</span>
+          <span id="time-status-text">Vaqt aniqlanmoqda...</span>
+        </div>
+
+        <!-- Asosiy tugma -->
+        <div class="action-section">
+          <button id="btn-confirm-tahajjud" class="btn btn-primary btn-confirm" disabled>
+            <span class="btn-confirm-icon">🌙</span>
+            <span class="btn-confirm-text">Bugun tahajjudni o'qidim</span>
+            <span class="btn-confirm-sub" id="confirm-sub-text">Faqat kechasi faol</span>
+          </button>
+
+          <!-- Bajarildi holati -->
+          <div id="completed-badge" class="completed-today-badge hidden">
+            <span class="completed-icon">✨</span>
+            <span>Bugungi Tahajjud bajarildi!</span>
+          </div>
+        </div>
+
+
+        <!-- Kunlik ilhom -->
+        <div class="daily-quote-card">
+          <div class="quote-arabik" id="daily-arabic"></div>
+          <p class="quote-text" id="daily-quote-text">...</p>
+          <span class="quote-source" id="daily-quote-source"></span>
+        </div>
+
+
+        <!-- Namoz Vaqtlari mini panel -->
+        <div class="prayer-mini-panel">
+          <h4 class="panel-title">🕌 Bugungi Vaqtlar</h4>
+          <div class="prayer-times-row" id="prayer-times-row">
+            <div class="pt-item"><span class="pt-name">Bomdod</span><span class="pt-val" id="pt-fajr">—:——</span></div>
+            <div class="pt-item"><span class="pt-name">Quyosh</span><span class="pt-val" id="pt-sunrise">—:——</span></div>
+            <div class="pt-item"><span class="pt-name">Xufton</span><span class="pt-val" id="pt-isha">—:——</span></div>
+            <div class="pt-item highlight"><span class="pt-name">Tahajjud</span><span class="pt-val" id="pt-tahajjud">—:——</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /screen-home -->
+
+
+    <!-- ─── KALENDAR EKRANI ─── -->
+    <div id="screen-calendar" class="screen" role="main">
+      <div class="screen-content">
+
+        <header class="page-header">
+          <h2>📅 90 Kunlik <span class="gold-text">Yo'l</span></h2>
+          <p class="page-subtitle">Har bir kecha muborak bir qadam</p>
+        </header>
+
+        <!-- Statistika -->
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-num" id="stat-completed">0</div>
+            <div class="stat-label">Bajarildi</div>
+          </div>
+          <div class="stat-card gold-border">
+            <div class="stat-num gold-text" id="stat-streak">0</div>
+            <div class="stat-label">Ketma-ket</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" id="stat-remaining">90</div>
+            <div class="stat-label">Qoldi</div>
+          </div>
+        </div>
+
+        <!-- 90 Kunlik grid -->
+        <div class="calendar-grid-wrapper">
+          <div id="calendar-grid" class="calendar-grid" role="grid" aria-label="90 kunlik jadval">
+            <!-- JS tomonidan to'ldiriladi -->
+          </div>
+        </div>
+
+        <!-- Izoh -->
+        <div class="calendar-legend">
+          <div class="legend-item">
+            <div class="legend-dot completed-dot"></div>
+            <span>Bajarildi</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot current-dot"></div>
+            <span>Bugun</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot missed-dot"></div>
+            <span>O'tkazildi</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot future-dot"></div>
+            <span>Kelajak</span>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /screen-calendar -->
+
+
+    <!-- ─── ILHOM EKRANI ─── -->
+    <div id="screen-motivation" class="screen" role="main">
+      <div class="screen-content">
+
+        <header class="page-header">
+          <h2>✨ Kunlik <span class="gold-text">Ilhom</span></h2>
+          <p class="page-subtitle">Ruhingizni oziqtiring</p>
+        </header>
+
+        <!-- Asosiy ilhom kartasi -->
+        <div class="motivation-hero-card" id="motivation-hero">
+          <div class="mh-arabik" id="mh-arabic-text"></div>
+          <p class="mh-quote" id="mh-quote-text">...</p>
+          <div class="mh-source" id="mh-source-text"></div>
+          <button class="btn btn-outline btn-small" id="btn-next-quote">
+            Yangi ilhom ✨
+          </button>
+        </div>
+
+        <!-- Foydali ma'lumotlar -->
+        <div class="info-cards-section">
+          <h3 class="section-title">📖 Tahajjud haqida</h3>
+          <div class="info-card">
+            <div class="info-icon">🌙</div>
+            <div class="info-content">
+              <h4>Tahajjud nima?</h4>
+              <p>Tahajjud – kechasi uxlab turgan holda, Fajrdan oldin o'qiladigan nafl namozi. U eng ulug' nafl namozlardan biri hisoblanadi.</p>
+            </div>
+          </div>
+          <div class="info-card">
+            <div class="info-icon">⭐</div>
+            <div class="info-content">
+              <h4>Eng yaxshi vaqt</h4>
+              <p>Tunning so'nggi uchdan bir qismida o'qish – Alloh taoloning bandalariga eng yaqin bo'lgan vaqti.</p>
+            </div>
+          </div>
+          <div class="info-card">
+            <div class="info-icon">🤲</div>
+            <div class="info-content">
+              <h4>Rakat soni</h4>
+              <p>Kamida 2 rakat, ko'pi bilan 8 rakat o'qiladi. Payg'ambarimiz ﷺ odatda 8 rakat o'qiganlar.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dua kartasi -->
+        <div class="dua-card">
+          <h4 class="dua-title">🤲 Tahajjud Duosi</h4>
+          <p class="dua-arabic">اللَّهُمَّ لَكَ الْحَمْدُ أَنْتَ قَيِّمُ السَّمَوَاتِ وَالأَرْضِ</p>
+          <p class="dua-transliteration">Allahumma lakal-hamdu anta qayyimus-samawati wal-ard...</p>
+          <p class="dua-uzbek">"Ey Alloh! Sanga hamdu sano. Sen osmonlar va yerning posbonisan."</p>
+        </div>
+
+      </div>
+    </div><!-- /screen-motivation -->
+
+
+    <!-- ─── SOZLAMALAR EKRANI ─── -->
+    <div id="screen-settings" class="screen" role="main">
+      <div class="screen-content">
+
+        <header class="page-header">
+          <h2>⚙️ <span class="gold-text">Sozlamalar</span></h2>
+        </header>
+
+        <!-- Profil / Progress kartasi -->
+        <div class="settings-profile-card">
+          <div class="spc-moon">🌙</div>
+          <div class="spc-info">
+            <div class="spc-day" id="spc-day-text">0 / 90 Kecha</div>
+            <div class="spc-progress-bar">
+              <div class="spc-progress-fill" id="spc-progress-fill"></div>
+            </div>
+            <div class="spc-start" id="spc-start-date">Boshlanmagan</div>
+          </div>
+        </div>
+
+        <!-- Bildirishnomalar -->
+        <div class="settings-section">
+          <h3 class="settings-section-title">🔔 Bildirishnomalar</h3>
+          <div class="settings-item">
+            <div class="si-left">
+              <div class="si-icon">🔔</div>
+              <div class="si-text">
+                <div class="si-label">Tahajjud eslatmasi</div>
+                <div class="si-sub">Kunlik avtomatik eslatma</div>
+              </div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="notif-toggle" checked />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="settings-item">
+            <div class="si-left">
+              <div class="si-icon">🌙</div>
+              <div class="si-text">
+                <div class="si-label">Sokin rejim</div>
+                <div class="si-sub">Ovoz o'chiq bildirishnoma</div>
+              </div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="silent-toggle" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Joylashuv -->
+        <div class="settings-section">
+          <h3 class="settings-section-title">📍 Joylashuv</h3>
+          <div class="settings-item" id="btn-update-location" style="cursor:pointer">
+            <div class="si-left">
+              <div class="si-icon">📍</div>
+              <div class="si-text">
+                <div class="si-label">Shahar</div>
+                <div class="si-sub" id="location-display">Toshkent, O'zbekiston</div>
+              </div>
+            </div>
+            <span class="si-arrow">›</span>
+          </div>
+        </div>
+
+        <!-- Ilova haqida -->
+        <div class="settings-section">
+          <h3 class="settings-section-title">ℹ️ Ilova Haqida</h3>
+          <div class="settings-item">
+            <div class="si-left">
+              <div class="si-icon">📖</div>
+              <div class="si-text">
+                <div class="si-label">90 Kecha qoidasi</div>
+                <div class="si-sub">Bir kecha o'tkazilsa – boshidan</div>
+              </div>
+            </div>
+            <span class="si-arrow">›</span>
+          </div>
+          <div class="settings-item">
+            <div class="si-left">
+              <div class="si-icon">✨</div>
+              <div class="si-text">
+                <div class="si-label">Versiya</div>
+                <div class="si-sub">1.0.0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Xavfli zona -->
+        <div class="settings-section danger-section">
+          <h3 class="settings-section-title danger-text">⚠️ Xavfli Zona</h3>
+          <button id="btn-manual-reset" class="btn btn-danger btn-full">
+            🔄 Progressni Qayta Boshlash
+          </button>
+        </div>
+
+      </div>
+    </div><!-- /screen-settings -->
+
+
+    <!-- ─── PASTKI NAVIGATSIYA ─── -->
+    <nav id="bottom-nav" class="bottom-nav hidden" role="navigation" aria-label="Asosiy navigatsiya">
+      <button class="nav-btn active" data-screen="home" aria-label="Asosiy">
+        <span class="nav-icon">🌙</span>
+        <span class="nav-label">Asosiy</span>
+      </button>
+      <button class="nav-btn" data-screen="calendar" aria-label="Kalendar">
+        <span class="nav-icon">📅</span>
+        <span class="nav-label">Yo'l</span>
+      </button>
+      <button class="nav-btn" data-screen="motivation" aria-label="Ilhom">
+        <span class="nav-icon">✨</span>
+        <span class="nav-label">Ilhom</span>
+      </button>
+      <button class="nav-btn" data-screen="settings" aria-label="Sozlamalar">
+        <span class="nav-icon">⚙️</span>
+        <span class="nav-label">Sozlama</span>
+      </button>
+    </nav>
+
+
+    <!-- ─── MODAL OVERLAY ─── -->
+    <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+      <div id="modal-box" class="modal-box">
+        <div id="modal-icon" class="modal-icon"></div>
+        <h3 id="modal-title" class="modal-title"></h3>
+        <p id="modal-body" class="modal-body"></p>
+        <div class="modal-actions">
+          <button id="modal-cancel" class="btn btn-outline">Bekor qilish</button>
+          <button id="modal-confirm" class="btn btn-danger">Tasdiqlash</button>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ─── TOAST XABAR ─── -->
+    <div id="toast" class="toast hidden" role="alert" aria-live="polite"></div>
+
+
+    <!-- ─── RESET ANIMATION OVERLAY ─── -->
+    <div id="reset-overlay" class="reset-overlay hidden">
+      <div class="reset-content">
+        <div class="reset-moon-anim">🌑</div>
+        <h2>Safar Boshidan</h2>
+        <p>Har bir tongotar – yangi imkoniyat.</p>
+        <p class="reset-sub">Ruhingizni to'plang va qaytadan boshlang.</p>
+      </div>
+    </div>
+
+
+    <!-- ─── SUCCESS OVERLAY ─── -->
+    <div id="success-overlay" class="success-overlay hidden">
+      <div class="success-content">
+        <div class="success-stars" id="success-stars">
+          <span>⭐</span><span>✨</span><span>⭐</span>
+        </div>
+        <div class="success-moon">🌙</div>
+        <h2>MashaAlloh!</h2>
+        <p id="success-message">Barakalloh!</p>
+        <div class="success-day-badge" id="success-day-badge"></div>
+      </div>
+    </div>
+
+  </div><!-- /#app -->
+
+
+  <!-- ═══════════════════════════════════════════
+       JS Fayllar (tartib muhim)
+  ═══════════════════════════════════════════ -->
+  <script src="storage.js"></script>
+  <script src="prayer.js"></script>
+  <script src="notifications.js"></script>
+  <script src="state.js"></script>
+  <script src="app.js"></script>
+
+</body>
+</html>
