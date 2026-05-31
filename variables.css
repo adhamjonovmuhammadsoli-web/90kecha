@@ -1,150 +1,29 @@
-/* ═══════════════════════════════════════════════════════════════
-   css/variables.css  –  90 Kecha dizayn tokenlari
-   Bu faylda barcha rang, o'lcham va animatsiya qiymatlari saqlanadi.
-   Dizaynni o'zgartirish uchun faqat shu faylni tahrirla.
-═══════════════════════════════════════════════════════════════ */
-
+/* ═══════════════════════════════════════════════════
+   DESIGN TOKENS — variables.css
+═══════════════════════════════════════════════════ */
 :root {
-
-  /* ──────────────────────────────────────
-     RANGLAR – Asosiy fon
-  ────────────────────────────────────── */
-  --c-bg-0:          #040710;   /* Eng chuqur qora-ko'k                */
-  --c-bg-1:          #070b18;   /* Asosiy fon                          */
-  --c-bg-2:          #0d1225;   /* Ikkinchi daraja fon                 */
-  --c-bg-card:       #111827;   /* Karta foni                          */
-  --c-bg-card-hover: #161f36;   /* Karta hover                         */
-  --c-bg-nav:        rgba(7,11,24,0.97); /* Navigatsiya foni           */
-  --c-bg-modal:      rgba(4,7,16,0.92);  /* Modal foni                 */
-
-  /* ──────────────────────────────────────
-     RANGLAR – Oltin (asosiy aksent)
-  ────────────────────────────────────── */
-  --c-gold:          #d4a853;   /* Asosiy oltin                        */
-  --c-gold-light:    #f0c87a;   /* Yorqin oltin                        */
-  --c-gold-bright:   #ffe09a;   /* Eng yorqin oltin                    */
-  --c-gold-dark:     #8b6820;   /* To'q oltin                          */
-  --c-gold-glow:     rgba(212,168,83,0.35);  /* Oltin nur effekti      */
-  --c-gold-soft:     rgba(212,168,83,0.15);  /* Yumshoq oltin           */
-  --c-gold-faint:    rgba(212,168,83,0.07);  /* Juda yumshoq oltin      */
-
-  /* ──────────────────────────────────────
-     RANGLAR – Oy ranglari
-  ────────────────────────────────────── */
-  --c-moon-face:     #c8a96e;   /* Oy yuzi rangi                       */
-  --c-moon-glow:     rgba(200,169,110,0.45); /* Oy nuri                */
-  --c-moon-shadow:   #040710;   /* Oy soyasi (crescent uchun)          */
-
-  /* ──────────────────────────────────────
-     RANGLAR – Matn
-  ────────────────────────────────────── */
-  --c-text-primary:  #f0e6d3;   /* Asosiy matn – issiq oq              */
-  --c-text-secondary:#9aa0b4;   /* Ikkinchi daraja matn                */
-  --c-text-muted:    #525870;   /* O'chiq matn                         */
-  --c-text-gold:     #d4a853;   /* Oltin matn                          */
-
-  /* ──────────────────────────────────────
-     RANGLAR – Status
-  ────────────────────────────────────── */
-  --c-success:       #4caf82;
-  --c-success-bg:    rgba(76,175,130,0.12);
-  --c-success-glow:  rgba(76,175,130,0.35);
-
-  --c-danger:        #e05555;
-  --c-danger-bg:     rgba(224,85,85,0.12);
-  --c-danger-glow:   rgba(224,85,85,0.35);
-
-  --c-warning:       #f0a53a;
-  --c-warning-bg:    rgba(240,165,58,0.12);
-
-  /* ──────────────────────────────────────
-     RANGLAR – Chegaralar
-  ────────────────────────────────────── */
-  --c-border:        rgba(212,168,83,0.14);
-  --c-border-hover:  rgba(212,168,83,0.30);
-  --c-border-card:   rgba(255,255,255,0.05);
-
-  /* ──────────────────────────────────────
-     TIPOGRAFIYA – Shriftlar
-  ────────────────────────────────────── */
-  --font-serif:    'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
-  --font-sans:     'Trebuchet MS', 'Lucida Sans Unicode', system-ui, sans-serif;
-  --font-arabic:   'Traditional Arabic', 'Arabic Typesetting', serif;
-
-  /* ──────────────────────────────────────
-     TIPOGRAFIYA – O'lchamlar
-  ────────────────────────────────────── */
-  --fs-xs:    0.70rem;   /* 11.2px  */
-  --fs-sm:    0.81rem;   /* 13px    */
-  --fs-base:  1rem;      /* 16px    */
-  --fs-lg:    1.125rem;  /* 18px    */
-  --fs-xl:    1.25rem;   /* 20px    */
-  --fs-2xl:   1.5rem;    /* 24px    */
-  --fs-3xl:   1.875rem;  /* 30px    */
-  --fs-4xl:   2.25rem;   /* 36px    */
-  --fs-5xl:   2.8rem;    /* 44.8px  */
-
-  /* ──────────────────────────────────────
-     BO'SHLIQLAR
-  ────────────────────────────────────── */
-  --sp-1:   4px;
-  --sp-2:   8px;
-  --sp-3:   12px;
-  --sp-4:   16px;
-  --sp-5:   20px;
-  --sp-6:   24px;
-  --sp-8:   32px;
-  --sp-10:  40px;
-  --sp-12:  48px;
-  --sp-16:  64px;
-
-  /* ──────────────────────────────────────
-     CHEGARA RADIUSLARI
-  ────────────────────────────────────── */
-  --r-sm:   6px;
-  --r-md:   10px;
-  --r-lg:   14px;
-  --r-xl:   20px;
-  --r-2xl:  28px;
-  --r-full: 9999px;
-
-  /* ──────────────────────────────────────
-     SOYALAR
-  ────────────────────────────────────── */
-  --shadow-sm:          0 2px 8px rgba(0,0,0,0.35);
-  --shadow-md:          0 4px 16px rgba(0,0,0,0.45);
-  --shadow-lg:          0 8px 32px rgba(0,0,0,0.55);
-  --shadow-gold-sm:     0 0 12px rgba(212,168,83,0.20);
-  --shadow-gold-md:     0 0 24px rgba(212,168,83,0.30);
-  --shadow-gold-lg:     0 0 48px rgba(212,168,83,0.40);
-  --shadow-gold-xl:     0 0 80px rgba(212,168,83,0.50);
-  --shadow-nav:         0 -2px 20px rgba(0,0,0,0.70);
-  --shadow-moon:        0 0 60px rgba(200,169,110,0.50);
-
-  /* ──────────────────────────────────────
-     O'TISHLAR (transitions)
-  ────────────────────────────────────── */
-  --ease-fast:   0.15s cubic-bezier(0.4, 0, 0.2, 1);
-  --ease-normal: 0.30s cubic-bezier(0.4, 0, 0.2, 1);
-  --ease-slow:   0.55s cubic-bezier(0.4, 0, 0.2, 1);
-  --ease-bounce: 0.40s cubic-bezier(0.34, 1.56, 0.64, 1);
-  --ease-spring: 0.60s cubic-bezier(0.22, 1, 0.36, 1);
-
-  /* ──────────────────────────────────────
-     LAYOUT
-  ────────────────────────────────────── */
-  --app-max-width:   430px;
-  --nav-height:      72px;
-  --screen-padding:  var(--sp-5);
-  --header-height:   56px;
-
-  /* ──────────────────────────────────────
-     Z-INDEX
-  ────────────────────────────────────── */
-  --z-bg:     0;
-  --z-screen: 1;
-  --z-nav:    100;
-  --z-modal:  200;
-  --z-toast:  300;
-  --z-overlay:400;
+  --bg0:#05080f; --bg1:#080c17; --bg2:rgba(10,14,28,.85); --bg3:rgba(14,20,34,.82);
+  --bg4:rgba(18,26,42,.80); --bg5:rgba(24,32,58,.75);
+  --gold:#c9943a; --gold-l:#e8b85e; --gold-ll:#f5d08a; --gold-d:#7a5a1e;
+  --gold-g:rgba(201,148,58,.3); --gold-s:rgba(201,148,58,.12); --gold-f:rgba(201,148,58,.06);
+  --moon:#c4a26a; --moon-g:rgba(196,162,106,.4);
+  --txt0:#ede3d0; --txt1:#9da4b8; --txt2:#4f566a;
+  --ok:#3db87a; --ok-g:rgba(61,184,122,.3); --ok-bg:rgba(61,184,122,.1);
+  --err:#d94f4f; --err-g:rgba(217,79,79,.3); --err-bg:rgba(217,79,79,.1);
+  --warn:#e89c3a; --warn-bg:rgba(232,156,58,.1);
+  --b0:rgba(201,148,58,.12); --b1:rgba(201,148,58,.25); --b2:rgba(255,255,255,.05);
+  --r1:6px; --r2:12px; --r3:18px; --r4:24px; --r5:36px; --rf:9999px;
+  --sh1:0 2px 8px rgba(0,0,0,.4);
+  --sh2:0 4px 20px rgba(0,0,0,.5);
+  --sh3:0 8px 40px rgba(0,0,0,.6);
+  --shg:0 0 20px var(--gold-g);
+  --shm:0 0 60px var(--moon-g);
+  --ease:cubic-bezier(.4,0,.2,1);
+  --spring:cubic-bezier(.22,1,.36,1);
+  --bounce:cubic-bezier(.34,1.56,.64,1);
+  --nav:68px;
+  --max:430px;
+  --f-serif:'Cinzel',Georgia,serif;
+  --f-body:'Crimson Pro',Georgia,serif;
+  --f-mono:'IBM Plex Mono',monospace;
 }

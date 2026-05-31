@@ -1,881 +1,482 @@
-/* ═══════════════════════════════════════════════════════════════
-   js/app.js  –  Asosiy ilova logikasi
-   Barcha ekranlar, hodisalar va UI yangilanishlar
-═══════════════════════════════════════════════════════════════ */
+/* ═══════════════════════════════════════════════════
+   APP — app.js
+   Asosiy mantig', ekranlar, stars canvas, swipe
+═══════════════════════════════════════════════════ */
+import { K, ST }                                   from './storage.js';
+import { fetchPrayer, checkTimeWindow, shouldReset, CITIES, REGIONS } from './prayer.js';
+import { Notif }                                   from './notifications.js';
+import { QUOTES }                                  from './state.js';
 
-/* ─────────────────────────────────────────
-   DOM ELEMENTLAR (kesh)
-───────────────────────────────────────── */
-const $ = (sel, ctx = document) => ctx.querySelector(sel);
-const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
-
-const EL = {
-  /* Ekranlar */
-  screenOnboarding:  $('#screen-onboarding'),
-  screenHome:        $('#screen-home'),
-  screenCalendar:    $('#screen-calendar'),
-  screenMotivation:  $('#screen-motivation'),
-  screenSettings:    $('#screen-settings'),
-
-  /* Navigatsiya */
-  bottomNav:         $('#bottom-nav'),
-  navBtns:           $$('.nav-btn'),
-
-  /* Onboarding */
-  obSlides:          $$('.ob-slide'),
-  obDots:            $$('.ob-dot'),
-  btnObNext:         $('#btn-ob-next'),
-  btnStart:          $('#btn-start-challenge'),
-
-  /* Home */
-  progressCircle:    $('#progress-ring-circle'),
-  moonShadow:        $('#moon-shadow'),
-  currentDayNum:     $('#current-day-num'),
-  streakLabel:       $('#streak-label'),
-  timeStatusBar:     $('#time-status-bar'),
-  timeStatusIcon:    $('#time-status-icon'),
-  timeStatusText:    $('#time-status-text'),
-  btnConfirm:        $('#btn-confirm-tahajjud'),
-  confirmSubText:    $('#confirm-sub-text'),
-  completedBadge:    $('#completed-badge'),
-  tahajjudDisplay:   $('#tahajjud-time-display'),
-  dailyArabic:       $('#daily-arabic'),
-  dailyQuoteText:    $('#daily-quote-text'),
-  dailyQuoteSource:  $('#daily-quote-source'),
-  ptFajr:            $('#pt-fajr'),
-  ptSunrise:         $('#pt-sunrise'),
-  ptIsha:            $('#pt-isha'),
-  ptTahajjud:        $('#pt-tahajjud'),
-
-  /* Calendar */
-  calGrid:           $('#calendar-grid'),
-  statCompleted:     $('#stat-completed'),
-  statStreak:        $('#stat-streak'),
-  statRemaining:     $('#stat-remaining'),
-
-  /* Motivation */
-  mhArabic:          $('#mh-arabic-text'),
-  mhQuote:           $('#mh-quote-text'),
-  mhSource:          $('#mh-source-text'),
-  btnNextQuote:      $('#btn-next-quote'),
-
-  /* Settings */
-  spcDayText:        $('#spc-day-text'),
-  spcProgressFill:   $('#spc-progress-fill'),
-  spcStartDate:      $('#spc-start-date'),
-  notifToggle:       $('#notif-toggle'),
-  silentToggle:      $('#silent-toggle'),
-  locationDisplay:   $('#location-display'),
-  btnManualReset:    $('#btn-manual-reset'),
-
-  /* Modal */
-  modalOverlay:      $('#modal-overlay'),
-  modalIcon:         $('#modal-icon'),
-  modalTitle:        $('#modal-title'),
-  modalBody:         $('#modal-body'),
-  modalCancel:       $('#modal-cancel'),
-  modalConfirm:      $('#modal-confirm'),
-
-  /* Toast */
-  toast:             $('#toast'),
-
-  /* Overlaylar */
-  resetOverlay:      $('#reset-overlay'),
-  successOverlay:    $('#success-overlay'),
-  successMessage:    $('#success-message'),
-  successDayBadge:   $('#success-day-badge'),
-};
-
-/* ─────────────────────────────────────────
-   ILOVA BOSHLASH
-───────────────────────────────────────── */
-
-async function initApp() {
-  /* 1. Yulduzlar animatsiyasi */
-  initStarsCanvas();
-
-  /* 2. Iqtibos indeksini yuklash */
-  AppState.initQuoteIndex();
-
-  /* 3. Namoz vaqtlarini yuklash */
-  const times = await PrayerTimes.fetchTimes();
-  AppState.set({ prayerTimes: times });
-
-  /* 4. Challenge ma'lumotlarini yuklash */
-  const challenge = Storage.getChallenge();
-  AppState.set({ challenge });
-
-  /* 5. O'tkazilgan kechani tekshirish */
-  await checkMissedNight();
-
-  /* 6. Onboarding yoki asosiy ekran */
-  if (!Storage.isOnboarded()) {
-    showScreen('onboarding');
-    initOnboarding();
-  } else {
-    if (!challenge.isActive) {
-      Storage.startChallenge();
-    }
-    showMainApp();
+/* ═══════════════════════════════════════════════════
+   STARS CANVAS
+═══════════════════════════════════════════════════ */
+function initStars(){
+  const c = document.getElementById('stars-canvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  let stars = [], W, H;
+  function resize(){
+    W = c.width = innerWidth; H = c.height = innerHeight;
+    stars = [];
+    const n = Math.floor(W * H / 4200);
+    for (let i = 0; i < n; i++)
+      stars.push({ x:Math.random()*W, y:Math.random()*H, r:Math.random()*1.1+.2, a:Math.random(), sp:Math.random()*.005+.002, ph:Math.random()*Math.PI*2 });
   }
-
-  /* 7. Bildirishnomalar */
-  await setupNotifications();
-
-  /* 8. Vaqt timerini boshlash */
-  startTimeChecker();
-
-  /* 9. Hodisalarni ulash */
-  bindEvents();
+  function draw(ts){
+    ctx.clearRect(0,0,W,H);
+    stars.forEach(s => {
+      s.a = .3 + .7*Math.abs(Math.sin(ts*.001*s.sp*100+s.ph));
+      ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      ctx.fillStyle = `rgba(240,220,150,${s.a*.55})`; ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  resize(); addEventListener('resize', resize); requestAnimationFrame(draw);
 }
 
-/* ─────────────────────────────────────────
-   EKRAN NAVIGATSIYASI
-───────────────────────────────────────── */
+/* ═══════════════════════════════════════════════════
+   DOM HELPERS
+═══════════════════════════════════════════════════ */
+const $ = s => document.getElementById(s);
+let _modalCb = null, _toastTimer = null;
 
-function showScreen(name) {
-  /* Barcha ekranlarni yashirish */
-  $$('.screen').forEach(s => s.classList.remove('active'));
+function showToast(msg, type='', dur=3000){
+  if (_toastTimer) clearTimeout(_toastTimer);
+  const t = $('toast');
+  t.textContent = msg; t.className = 'toast-' + type; t.classList.remove('hidden');
+  _toastTimer = setTimeout(() => {
+    t.classList.add('toast-out');
+    setTimeout(() => { t.classList.add('hidden'); t.classList.remove('toast-out'); }, 300);
+  }, dur);
+}
 
-  /* Tanlangan ekranni ko\'rsatish */
-  const target = $(`#screen-${name}`);
-  if (target) {
-    target.classList.add('active');
-    target.scrollTop = 0;
-  }
+function showModal({ ico, ttl, body, ok='Confirm', cancel='Cancel', onOk }){
+  $('modal-ico').textContent = ico || '⚠️';
+  $('modal-ttl').textContent = ttl  || '';
+  $('modal-bod').textContent = body || '';
+  $('modal-confirm').textContent = ok;
+  $('modal-cancel').textContent  = cancel;
+  _modalCb = onOk || null;
+  $('modal-ov').classList.remove('hidden');
+}
+function hideModal(){ $('modal-ov').classList.add('hidden'); _modalCb = null; }
 
-  AppState.set({ currentScreen: name });
-
-  /* Navigatsiya tugmalarini yangilash */
-  EL.navBtns.forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.screen === name);
-  });
-
-  /* Ekran-specific yangilash */
+/* ═══════════════════════════════════════════════════
+   SCREENS
+═══════════════════════════════════════════════════ */
+let curScreen = '';
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const t = $('screen-' + name);
+  if (t) { t.classList.add('active'); t.scrollTop = 0; }
+  curScreen = name;
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.screen === name));
   if (name === 'home')       renderHome();
   if (name === 'calendar')   renderCalendar();
   if (name === 'motivation') renderMotivation();
   if (name === 'settings')   renderSettings();
 }
 
-function showMainApp() {
-  EL.bottomNav.classList.remove('hidden');
-  showScreen('home');
+/* ═══════════════════════════════════════════════════
+   CITY PICKER (first launch)
+═══════════════════════════════════════════════════ */
+function initCityPicker(){
+  const ov = $('city-picker-overlay');
+  if (ST.get(K.CITY_CHOSEN)) { ov.classList.add('hidden'); return; }
+  const rSel = $('cp-region'), cSel = $('cp-city'), btn = $('cp-confirm');
+  REGIONS.forEach(r => { const o = document.createElement('option'); o.value = r; o.textContent = r; rSel.appendChild(o); });
+  rSel.addEventListener('change', () => {
+    const reg = rSel.value;
+    cSel.innerHTML = '<option value="">— Shahar tanlang —</option>';
+    cSel.disabled = !reg; btn.disabled = true;
+    if (!reg) return;
+    CITIES.filter(c => c.region === reg).forEach(c => {
+      const o = document.createElement('option');
+      o.value = c.slug; o.dataset.name = c.name; o.dataset.region = c.region; o.textContent = c.name;
+      cSel.appendChild(o);
+    });
+    cSel.disabled = false;
+  });
+  cSel.addEventListener('change', () => { btn.disabled = !cSel.value; });
+  btn.addEventListener('click', () => {
+    const slug = cSel.value; if (!slug) return;
+    const name   = cSel.selectedOptions[0]?.dataset.name || slug;
+    const region = rSel.value;
+    ST.set(K.SETTINGS, { ...ST.getSettings(), citySlug: slug, cityName: name, cityRegion: region });
+    ST.rm(K.PRAYER);
+    ST.set(K.CITY_CHOSEN, true);
+    ov.classList.add('hidden');
+  });
+  $('cp-skip').addEventListener('click', () => { ST.set(K.CITY_CHOSEN, true); ov.classList.add('hidden'); });
 }
 
-/* ─────────────────────────────────────────
+/* ═══════════════════════════════════════════════════
    ONBOARDING
-───────────────────────────────────────── */
-
-let _obSlide = 0;
-
-function initOnboarding() {
-  _obSlide = 0;
-  showObSlide(0);
+═══════════════════════════════════════════════════ */
+let obIdx = 0;
+function initOnboarding(){
+  obIdx = 0; showOb(0);
+  const ob = $('screen-onboarding');
+  let tx = 0;
+  ob.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive:true });
+  ob.addEventListener('touchend',   e => {
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) < 50) return;
+    if (dx < 0 && obIdx < 2) { obIdx++; showOb(obIdx); }
+    else if (dx > 0 && obIdx > 0) { obIdx--; showOb(obIdx); }
+  }, { passive:true });
 }
-
-function showObSlide(idx) {
-  EL.obSlides.forEach((slide, i) => {
-    slide.classList.remove('active', 'exit-left');
-    if (i < idx) slide.classList.add('exit-left');
-    if (i === idx) slide.classList.add('active');
+function showOb(idx){
+  document.querySelectorAll('.ob-slide').forEach((s,i) => {
+    s.classList.remove('active','exit-left');
+    if (i < idx)  s.classList.add('exit-left');
+    if (i === idx) s.classList.add('active');
   });
-
-  EL.obDots.forEach((dot, i) => {
-    dot.classList.toggle('active', i === idx);
-  });
-
-  /* Oxirgi slayd – Next tugmasini yashirish */
-  if (EL.btnObNext) {
-    EL.btnObNext.style.display = idx === EL.obSlides.length - 1 ? 'none' : 'inline-flex';
-  }
+  document.querySelectorAll('.ob-dot').forEach((d,i) => d.classList.toggle('active', i === idx));
+  const btn = $('btn-ob-next');
+  if (btn) btn.classList.toggle('hidden', idx === 2);
 }
 
-function nextObSlide() {
-  if (_obSlide < EL.obSlides.length - 1) {
-    _obSlide++;
-    showObSlide(_obSlide);
+async function startChallenge(){
+  ST.set(K.ONBOARDED, true);
+  if (!ST.getChallenge().isActive) ST.startChallenge();
+  const perm = await Notif.req();
+  if (perm === 'granted'){
+    const p = ST.getPrayer(); const s = ST.getSettings();
+    if (p.tahajjud) Notif.schedule(p.tahajjud, s.notifMin);
   }
+  $('bottom-nav').classList.remove('hidden');
+  showScreen('home');
+  showToast('🌙 90 Kunlik safar boshlandi! Alloh muvaffaqiyat bersin!', 'toast-g');
 }
 
-async function startChallenge() {
-  Storage.markOnboarded();
-  Storage.startChallenge();
-
-  const permission = await Notifications.requestPermission();
-  if (permission === 'granted') {
-    const times = AppState.get('prayerTimes');
-    if (times?.tahajjud) {
-      const settings = Storage.getSettings();
-      Notifications.scheduleTahajjudReminder(times.tahajjud, settings.notifMinutesBefore);
-    }
-  }
-
-  showMainApp();
-  showToast('🌙 90 Kunlik safar boshlandi! Alloh muvaffaqiyat bersin!', 'gold');
-}
-
-/* ─────────────────────────────────────────
-   HOME EKRANI RENDER
-───────────────────────────────────────── */
-
-function renderHome() {
-  const challenge = Storage.getChallenge();
-  const streak    = challenge.currentStreak || 0;
-  const confirmed = Storage.isTonightConfirmed();
-
-  /* Oy progress */
-  updateMoonProgress(streak);
-
-  /* Kun raqami */
-  EL.currentDayNum.textContent = streak;
-
-  /* Streak label */
-  if (streak === 0) {
-    EL.streakLabel.textContent = 'Boshlash vaqti';
-  } else if (streak >= 90) {
-    EL.streakLabel.textContent = '🏆 Yakunlandi!';
-  } else {
-    EL.streakLabel.textContent = `${streak}/90 🌙`;
-  }
-
-  /* Tasdiqlash tugmasi holati */
-  updateConfirmButton(confirmed);
-
-  /* Namoz vaqtlari */
-  updatePrayerTimesDisplay();
-
-  /* Kunlik iqtibos */
+/* ═══════════════════════════════════════════════════
+   HOME
+═══════════════════════════════════════════════════ */
+function renderHome(){
+  const c = ST.getChallenge(); const streak = c.currentStreak || 0;
+  const done = ST.isTonightDone();
+  updateMoon(streak);
+  $('day-num').textContent = streak;
+  if      (streak === 0)  $('streak-lbl').textContent = 'Ready to begin';
+  else if (streak >= 90)  $('streak-lbl').textContent = '🏆 Completed!';
+  else                    $('streak-lbl').textContent = `${streak}/90 🌙`;
+  updateConfirmBtn(done);
+  updatePrayerDisplay();
   updateDailyQuote(streak);
-
-  /* Vaqt oynasi */
-  updateTimeStatus();
+  updateTimeBar();
 }
 
-/* ─── Oy progress animatsiyasi ─── */
-function updateMoonProgress(streak) {
-  const CIRCUMFERENCE = 2 * Math.PI * 110; /* r=110 */
-  const progress   = Math.min(streak / 90, 1);
-  const dashOffset = CIRCUMFERENCE * (1 - progress);
-
-  if (EL.progressCircle) {
-    EL.progressCircle.style.strokeDashoffset = dashOffset;
-  }
-
-  /* Oy yuzining to'lishishi: crescent → to'liq oy */
-  /* cx: 148 (yangi) → 130 (to'liq) soya harakat */
-  const moonShadow = $('#moon-shadow');
-  if (moonShadow) {
-    const shadowCx = 148 - (progress * 22);   /* 148 → 126 */
-    const shadowR  = 50 + (progress * 3);     /* 50 → 53 (to'liq oy soyasi yo'qoladi) */
-    const shadowOpacity = Math.max(0, 1 - progress * 1.1);
-    moonShadow.setAttribute('cx', shadowCx);
-    moonShadow.setAttribute('r',  shadowOpacity > 0 ? shadowR : 0);
-    moonShadow.style.opacity = shadowOpacity;
-  }
-
-  /* To'liq oy: glow kuchaytirish */
-  const moonGlowBg = $('.moon-glow-bg');
-  if (moonGlowBg) {
-    moonGlowBg.style.opacity = 0.15 + progress * 0.35;
-  }
+function updateMoon(streak){
+  const CIRC = 2 * Math.PI * 96; // 603.19
+  const prog = Math.min(streak / 90, 1);
+  const offset = CIRC * (1 - prog);
+  const pc = $('prog-circle'); if (pc) pc.style.strokeDashoffset = offset;
+  const pcg = $('prog-circle-glow'); if (pcg) pcg.style.strokeDashoffset = offset;
+  // Move the mask cut-circle leftward as progress grows → crescent opens into full moon
+  const cc = $('crescent-cut');
+  if (cc) cc.setAttribute('cx', 124 - prog * 22);
+  // Ambient glow intensifies with progress
+  const gb = $('moon-glow-bg'); if (gb) gb.style.opacity = .18 + prog * .32;
 }
 
-/* ─── Tasdiqlash tugmasi ─── */
-function updateConfirmButton(confirmed) {
-  const info = AppState.refreshTimeWindow();
-
-  if (confirmed) {
-    /* Bajarildi holati */
-    EL.btnConfirm.classList.add('hidden');
-    EL.completedBadge.classList.remove('hidden');
+function updateConfirmBtn(done){
+  const info = checkTimeWindow();
+  const btn  = $('btn-confirm'); const badge = $('done-badge');
+  if (done){
+    btn.classList.add('hidden'); badge.classList.remove('hidden'); badge.classList.add('show');
   } else {
-    EL.btnConfirm.classList.remove('hidden');
-    EL.completedBadge.classList.add('hidden');
-
-    const canConfirm = info.inWindow;
-    EL.btnConfirm.disabled = !canConfirm;
-
-    if (canConfirm) {
-      EL.confirmSubText.textContent = '✓ Hozir faol – tasdiqlang!';
-    } else {
-      const times = Storage.getPrayerTimes();
-      EL.confirmSubText.textContent = `Faol vaqt: ${times.isha} – ${times.fajr}`;
+    btn.classList.remove('hidden'); badge.classList.remove('show'); badge.classList.add('hidden');
+    const can = info.inWindow; btn.disabled = !can;
+    const sub = $('bc-sub');
+    if (can) sub.textContent = '✓ Active now – tap to confirm! (01:00–04:00)';
+    else {
+      const h = new Date().getHours();
+      sub.textContent = h >= 4 && h < 22
+        ? 'Active window: 01:00 – 04:00 nightly'
+        : 'Active window approaching: 01:00 – 04:00';
     }
   }
 }
 
-/* ─── Namoz vaqtlari ─── */
-function updatePrayerTimesDisplay() {
-  const times = Storage.getPrayerTimes();
-  if (!times) return;
-
-  EL.ptFajr.textContent      = times.fajr     || '—:——';
-  EL.ptSunrise.textContent   = times.sunrise   || '—:——';
-  EL.ptIsha.textContent      = times.isha      || '—:——';
-  EL.ptTahajjud.textContent  = times.tahajjud  || '—:——';
-  EL.tahajjudDisplay.textContent = times.tahajjud || '—:——';
+function updatePrayerDisplay(){
+  const p = ST.getPrayer();
+  $('pt-fajr').textContent    = p.fajr    || '—:——';
+  $('pt-sunrise').textContent = p.sunrise || '—:——';
+  $('pt-isha').textContent    = p.isha    || '—:——';
+  $('pt-tahajjud').textContent= p.tahajjud|| '—:——';
+  $('htb-time').textContent   = p.tahajjud|| '—:——';
 }
 
-/* ─── Kunlik iqtibos ─── */
-function updateDailyQuote(streakDay = 0) {
-  const quote = AppState.getQuoteForDay(streakDay + 1);
-  if (!quote) return;
-
-  if (EL.dailyArabic)      EL.dailyArabic.textContent      = quote.arabic || '';
-  if (EL.dailyQuoteText)   EL.dailyQuoteText.textContent   = quote.text   || '';
-  if (EL.dailyQuoteSource) EL.dailyQuoteSource.textContent = quote.source || '';
+function updateDailyQuote(streakDay = 0){
+  const q = QUOTES[Math.min(streakDay, QUOTES.length - 1)];
+  if (!q) return;
+  $('q-arabic').textContent = q.arabic || '';
+  $('q-text').textContent   = q.text   || '';
+  $('q-source').textContent = q.source || '';
 }
 
-/* ─── Vaqt holati ─── */
-function updateTimeStatus() {
-  const info = AppState.refreshTimeWindow();
-  if (!info) return;
-
-  const statusMap = {
-    tahajjud_time: { icon: '🌙', text: 'Tahajjud vaqti! Hozir o\'qing!', cls: 'active-window' },
-    night_window:  { icon: '🌑', text: `Kecha oynasi ochiq – Tahajjud ${info.times?.tahajjud}`, cls: 'active-window' },
-    morning:       { icon: '🌅', text: 'Bomdod vaqti – Yaxshi tong!', cls: 'closed-window' },
-    day:           { icon: '☀️',  text: 'Kunduz – Kechagi tahajjud uchun vaqt tayyorlaning', cls: 'closed-window' },
-    evening:       { icon: '🌆', text: `Xufton: ${info.times?.isha} – Keyin tahajjud vaqti kiradi`, cls: 'closed-window' },
+function updateTimeBar(){
+  const info   = checkTimeWindow();
+  const bar    = $('time-bar');
+  const icons  = { tahajjud:'🌙', morning:'🌅', day:'☀️', evening:'🌆' };
+  const texts  = {
+    tahajjud: 'Tahajjud time active! 01:00–04:00 – confirm now',
+    morning:  'Morning – wait for tonight\'s Tahajjud window',
+    day:      'Daytime – Tahajjud window opens at 01:00',
+    evening:  `Isha: ${info.times?.isha} – Tahajjud window at 01:00`,
   };
-
-  const s = statusMap[info.timeStatus] || statusMap['day'];
-  EL.timeStatusIcon.textContent = s.icon;
-  EL.timeStatusText.textContent = s.text;
-  EL.timeStatusBar.className    = `time-status-bar ${s.cls}`;
+  $('tb-icon').textContent = icons[info.status] || '🌑';
+  $('tb-text').textContent = texts[info.status] || 'Determining time...';
+  bar.className = 'time-bar' + (info.inWindow ? ' active-w' : '');
 }
 
-/* ─────────────────────────────────────────
-   TAHAJJUD TASDIQLASH
-───────────────────────────────────────── */
-
-function handleConfirmTahajjud() {
-  const info = AppState.refreshTimeWindow();
-  if (!info.inWindow) {
-    showToast('⏰ Tasdiqlash faqat Isha dan Fajr gacha mumkin', 'danger');
+function handleConfirm(){
+  const info = checkTimeWindow();
+  if (!info.inWindow){
+    const h = new Date().getHours();
+    showToast('⏰ Confirmation only available 01:00 – 04:00' + (h >= 22 || h < 1 ? ' (coming soon!)' : ''), 'toast-err');
     return;
   }
-
-  const result = Storage.confirmTonight();
-  if (!result.success) {
-    showToast('✅ Bugungi Tahajjud allaqachon tasdiqlangan!', 'gold');
-    return;
-  }
-
-  const challenge = result.challenge;
-  AppState.set({ challenge });
-
-  /* Muvaffaqiyat animatsiyasini ko\'rsatish */
-  showSuccessOverlay(challenge.currentStreak);
-
-  /* 90 kecha tugaganligini tekshirish */
-  if (challenge.currentStreak >= 90) {
-    setTimeout(() => showCompletionCelebration(), 3000);
-  }
+  const r = ST.confirmTonight();
+  if (!r.success){ showToast('✅ Tonight\'s Tahajjud already confirmed!', 'toast-g'); return; }
+  showSuccessOverlay(r.challenge.currentStreak);
+  if (r.challenge.currentStreak >= 90)
+    setTimeout(() => showToast('🏆 MashaAlloh! 90 Nights complete! Alloh qabul qilsin!', 'toast-g'), 3000);
 }
 
-function showSuccessOverlay(streak) {
-  const message = streak === 90
+function showSuccessOverlay(streak){
+  const msg = streak === 90
     ? 'MashaAlloh! 90 kechangizni yakunladingiz! Alloh qabul qilsin!'
     : `${streak}-kecha muvaffaqiyatli bajarildi! Davom eting!`;
-
-  EL.successMessage.textContent = message;
-  EL.successDayBadge.textContent = `${streak} / 90 🌙`;
-
-  EL.successOverlay.classList.remove('hidden');
-
+  $('so-msg').textContent   = msg;
+  $('so-badge').textContent = `${streak} / 90 🌙`;
+  $('success-ov').classList.remove('hidden');
   setTimeout(() => {
-    EL.successOverlay.classList.add('hidden');
-    renderHome();
-    renderCalendar();
-    showToast(`🌙 ${streak}-kecha qabul bo\'lsin! Alloh barakot bersin!`, 'gold');
-  }, 3000);
+    $('success-ov').classList.add('hidden');
+    renderHome(); renderCalendar();
+    showToast(`🌙 ${streak}-kecha qabul bo'lsin! Alloh barakot bersin!`, 'toast-g');
+  }, 3500);
 }
 
-function showCompletionCelebration() {
-  showToast('🏆 MashaAlloh! 90 Kechani yakunladingiz! Alloh qabul qilsin!', 'gold');
-}
-
-/* ─────────────────────────────────────────
-   RESET LOGIKASI
-───────────────────────────────────────── */
-
-async function checkMissedNight() {
-  const shouldReset = PrayerTimes.shouldResetForMissedNight();
-  if (shouldReset) {
-    const challenge = Storage.getChallenge();
-    if (challenge.currentStreak > 0) {
-      await showResetAnimation('missed');
-    }
+/* ═══════════════════════════════════════════════════
+   CALENDAR
+═══════════════════════════════════════════════════ */
+function renderCalendar(){
+  const c     = ST.getChallenge(); const streak = c.currentStreak || 0;
+  const today = ST.today();
+  $('st-done').textContent   = c.completedNights?.length || 0;
+  $('st-streak').textContent = streak;
+  $('st-rem').textContent    = Math.max(0, 90 - streak);
+  const grid  = $('cal-grid'); grid.innerHTML = '';
+  const startDate = (c.isActive && c.startDate) ? ST.parseDate(c.startDate) : null;
+  for (let day = 1; day <= 90; day++){
+    const cell    = document.createElement('div'); cell.className = 'cal-day';
+    let dateStr   = null;
+    if (startDate){ const d = new Date(startDate); d.setDate(d.getDate() + day - 1); dateStr = d.toISOString().slice(0,10); }
+    if (dateStr && c.completedNights?.includes(dateStr)){ cell.classList.add('done');   cell.textContent = '✓'; }
+    else if (dateStr === today)                          { cell.classList.add('today');  cell.textContent = day; }
+    else if (dateStr && dateStr < today && c.isActive)  { cell.classList.add('missed'); cell.textContent = '✗'; }
+    else                                                 { cell.classList.add('future'); cell.textContent = day; }
+    cell.style.setProperty('--dd', `${(day-1)*7}ms`);
+    grid.appendChild(cell);
   }
 }
 
-function showResetAnimation(reason) {
-  return new Promise(resolve => {
-    EL.resetOverlay.classList.remove('hidden');
+/* ═══════════════════════════════════════════════════
+   MOTIVATION
+═══════════════════════════════════════════════════ */
+let qIdx = 0;
+function renderMotivation(){ fillMotHero(QUOTES[qIdx % QUOTES.length]); }
+function fillMotHero(q){
+  $('mh-ar').textContent  = q.arabic || '';
+  $('mh-q').textContent   = q.text   || '';
+  $('mh-src').textContent = q.source || '';
+}
 
+/* ═══════════════════════════════════════════════════
+   SETTINGS
+═══════════════════════════════════════════════════ */
+function renderSettings(){
+  const c = ST.getChallenge(); const streak = c.currentStreak || 0; const s = ST.getSettings();
+  $('sp-day').textContent  = `${streak} / 90 Nights`;
+  $('sp-prog').style.setProperty('--fill-pct', `${Math.round((streak/90)*100)}%`);
+  if (c.startDate){
+    const d = ST.parseDate(c.startDate);
+    if (d) $('sp-start').textContent = `Started: ${d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}`;
+  } else { $('sp-start').textContent = 'Not started yet'; }
+  const notifT = $('notif-tog'); if (notifT) notifT.checked = s.notif;
+  const silT   = $('silent-tog'); if (silT)  silT.checked   = s.silent;
+  $('loc-display').textContent = s.cityName || 'Tashkent';
+  initSettingsLocation();
+}
+
+function initSettingsLocation(){
+  const rSel = $('s-region'), cSel = $('s-city'), btn = $('s-save-loc');
+  if (!rSel || rSel.dataset.init) return;
+  rSel.dataset.init = '1';
+  const curS = ST.getSettings();
+  REGIONS.forEach(r => { const o = document.createElement('option'); o.value = r; o.textContent = r; rSel.appendChild(o); });
+  if (curS.cityRegion) rSel.value = curS.cityRegion;
+  function populateCities(){
+    const reg = rSel.value;
+    cSel.innerHTML = '<option value="">— Select city —</option>'; cSel.disabled = !reg; btn.disabled = true;
+    if (!reg) return;
+    CITIES.filter(c => c.region === reg).forEach(c => {
+      const o = document.createElement('option'); o.value = c.slug; o.dataset.name = c.name; o.textContent = c.name;
+      cSel.appendChild(o);
+    });
+    cSel.disabled = false;
+    if (curS.citySlug){ cSel.value = curS.citySlug; if (cSel.value) btn.disabled = false; }
+  }
+  rSel.addEventListener('change', populateCities);
+  cSel.addEventListener('change', () => { btn.disabled = !cSel.value; });
+  if (curS.cityRegion) populateCities();
+  btn.addEventListener('click', async () => {
+    const slug = cSel.value; if (!slug) return;
+    const name   = cSel.selectedOptions[0]?.dataset.name || slug;
+    const region = rSel.value;
+    ST.set(K.SETTINGS, { ...ST.getSettings(), citySlug:slug, cityName:name, cityRegion:region });
+    ST.rm(K.PRAYER);
+    $('loc-display').textContent = name;
+    showToast(`📍 ${name} selected. Updating times...`, 'toast-g');
+    await fetchPrayer();
+    updatePrayerDisplay();
+    showToast(`✅ Prayer times loaded for ${name}`, 'toast-ok');
+  });
+}
+
+/* ═══════════════════════════════════════════════════
+   RESET
+═══════════════════════════════════════════════════ */
+async function checkMissedNight(){
+  if (shouldReset()){
+    const c = ST.getChallenge();
+    if (c.currentStreak > 0) await doReset('missed');
+  }
+}
+
+function doReset(reason = 'manual'){
+  return new Promise(res => {
+    const ov = $('reset-ov'); ov.classList.remove('hidden');
     setTimeout(() => {
-      const challenge = Storage.resetChallenge(reason);
-      AppState.set({ challenge });
-
+      ST.resetChallenge(reason);
       setTimeout(() => {
-        EL.resetOverlay.classList.add('hidden');
-        resolve();
-        if (AppState.get('currentScreen') === 'home') renderHome();
-        if (AppState.get('currentScreen') === 'calendar') renderCalendar();
+        ov.classList.add('hidden'); res();
+        if (curScreen === 'home')     renderHome();
+        if (curScreen === 'calendar') renderCalendar();
       }, 2500);
     }, 500);
   });
 }
 
-function promptManualReset() {
+function promptReset(){
   showModal({
-    icon:    '⚠️',
-    title:   'Progressni Qayta Boshlash',
-    body:    'Barcha 90 kunlik progress o\'chiriladi va 0-kechadan boshlanadi. Bu amalni qaytarib bo\'lmaydi.',
-    confirmText: '🔄 Ha, qayta boshlash',
-    cancelText:  'Bekor qilish',
-    onConfirm: async () => {
-      await showResetAnimation('manual');
-      showToast('🌙 Safar qaytadan boshlandi. Alloh muvaffaqiyat bersin!', 'gold');
-    },
+    ico:'⚠️', ttl:'Reset Progress',
+    body:"All 90-night progress will be erased and you'll restart from night 0. This cannot be undone.",
+    ok:'🔄 Yes, Reset', cancel:'Cancel',
+    onOk: async () => { await doReset('manual'); showToast('🌙 Journey restarted. Alloh muvaffaqiyat bersin!', 'toast-g'); },
   });
 }
 
-/* ─────────────────────────────────────────
-   KALENDAR EKRANI
-───────────────────────────────────────── */
-
-function renderCalendar() {
-  const challenge = Storage.getChallenge();
-  const streak    = challenge.currentStreak || 0;
-  const today     = Storage.getTodayString();
-
-  /* Statistika */
-  EL.statCompleted.textContent = challenge.completedNights?.length || 0;
-  EL.statStreak.textContent    = streak;
-  EL.statRemaining.textContent = Math.max(0, 90 - streak);
-
-  /* Grid */
-  EL.calGrid.innerHTML = '';
-
-  for (let day = 1; day <= 90; day++) {
-    const cell = document.createElement('div');
-    cell.className = 'cal-day';
-    cell.setAttribute('role', 'gridcell');
-    cell.setAttribute('aria-label', `${day}-kun`);
-
-    /* Sanani hisoblash */
-    let dateStr = null;
-    if (challenge.startDate) {
-      const d = Storage.parseDate(challenge.startDate);
-      if (d) {
-        d.setDate(d.getDate() + day - 1);
-        dateStr = d.toISOString().slice(0, 10);
-      }
-    }
-
-    /* Holat */
-    if (dateStr && challenge.completedNights?.includes(dateStr)) {
-      cell.classList.add('completed');
-      cell.textContent = '✓';
-    } else if (dateStr === today) {
-      cell.classList.add('today');
-      cell.textContent = day;
-    } else if (dateStr && dateStr < today && challenge.isActive) {
-      /* O'tib ketgan va bajarilmagan */
-      if (day <= streak || !challenge.startDate) {
-        cell.classList.add('future');
-      } else {
-        cell.classList.add('missed');
-        cell.textContent = '✗';
-      }
-    } else if (day <= streak) {
-      cell.classList.add('completed');
-      cell.textContent = '✓';
-    } else {
-      cell.classList.add('future');
-      cell.textContent = day;
-    }
-
-    if (!cell.textContent) cell.textContent = day;
-
-    /* Animatsiya kechikishi */
-    cell.style.animationDelay = `${day * 10}ms`;
-
-    EL.calGrid.appendChild(cell);
-  }
-}
-
-/* ─────────────────────────────────────────
-   ILHOM EKRANI
-───────────────────────────────────────── */
-
-function renderMotivation() {
-  updateMotivationHero();
-}
-
-function updateMotivationHero(animate = false) {
-  const quote = AppState.getCurrentQuote();
-  if (!quote) return;
-
-  const hero = $('#motivation-hero');
-  if (animate && hero) {
-    hero.style.opacity = '0';
-    hero.style.transform = 'translateY(10px)';
-    setTimeout(() => {
-      fillMotivationHero(quote);
-      hero.style.transition = 'all 0.5s ease';
-      hero.style.opacity = '1';
-      hero.style.transform = 'translateY(0)';
-    }, 300);
-  } else {
-    fillMotivationHero(quote);
-  }
-}
-
-function fillMotivationHero(quote) {
-  if (EL.mhArabic)  EL.mhArabic.textContent  = quote.arabic || '';
-  if (EL.mhQuote)   EL.mhQuote.textContent   = quote.text   || '';
-  if (EL.mhSource)  EL.mhSource.textContent  = quote.source || '';
-}
-
-/* ─────────────────────────────────────────
-   SOZLAMALAR EKRANI
-───────────────────────────────────────── */
-
-function renderSettings() {
-  const challenge = Storage.getChallenge();
-  const streak    = challenge.currentStreak || 0;
-  const settings  = Storage.getSettings();
-
-  /* Profil kartasi */
-  EL.spcDayText.textContent  = `${streak} / 90 Kecha`;
-  EL.spcProgressFill.style.width = `${(streak / 90) * 100}%`;
-
-  if (challenge.startDate) {
-    const d = Storage.parseDate(challenge.startDate);
-    if (d) {
-      EL.spcStartDate.textContent = `Boshlanish: ${d.toLocaleDateString('uz-UZ')}`;
-    }
-  } else {
-    EL.spcStartDate.textContent = 'Boshlanmagan';
-  }
-
-  /* Toggle holatlari */
-  if (EL.notifToggle) EL.notifToggle.checked = settings.notificationsEnabled;
-  if (EL.silentToggle) EL.silentToggle.checked = settings.silentMode;
-
-  /* Joylashuv */
-  if (EL.locationDisplay) {
-    EL.locationDisplay.textContent = `${settings.city}, ${settings.country}`;
-  }
-}
-
-/* ─────────────────────────────────────────
-   MODAL
-───────────────────────────────────────── */
-
-let _modalCallback = null;
-
-function showModal({ icon, title, body, confirmText, cancelText, onConfirm }) {
-  EL.modalIcon.textContent    = icon   || '⚠️';
-  EL.modalTitle.textContent   = title  || '';
-  EL.modalBody.textContent    = body   || '';
-  EL.modalConfirm.textContent = confirmText || 'Tasdiqlash';
-  EL.modalCancel.textContent  = cancelText  || 'Bekor qilish';
-  _modalCallback = onConfirm || null;
-  EL.modalOverlay.classList.remove('hidden');
-}
-
-function hideModal() {
-  EL.modalOverlay.classList.add('hidden');
-  _modalCallback = null;
-}
-
-/* ─────────────────────────────────────────
-   TOAST
-───────────────────────────────────────── */
-
-let _toastTimer = null;
-
-function showToast(message, type = 'default', duration = 3000) {
-  if (_toastTimer) clearTimeout(_toastTimer);
-
-  EL.toast.textContent = message;
-  EL.toast.className   = `toast toast-${type}`;
-  EL.toast.classList.remove('hidden');
-
-  _toastTimer = setTimeout(() => {
-    EL.toast.style.animation = 'toastOut 0.3s ease forwards';
-    setTimeout(() => {
-      EL.toast.classList.add('hidden');
-      EL.toast.style.animation = '';
-    }, 300);
-  }, duration);
-}
-
-/* ─────────────────────────────────────────
-   VAQT TEKSHIRUVCHI (har 60 son.)
-───────────────────────────────────────── */
-
-let _timeCheckerInterval = null;
-
-function startTimeChecker() {
-  /* Darhol bir marta ishga tushurish */
-  updateTimeStatus();
-
-  /* Har 60 soniyada */
-  _timeCheckerInterval = setInterval(() => {
-    updateTimeStatus();
-
-    /* Missed night tekshiruvi */
-    const shouldReset = PrayerTimes.shouldResetForMissedNight();
-    if (shouldReset) {
-      const challenge = Storage.getChallenge();
-      if (challenge.currentStreak > 0) {
-        checkMissedNight();
-      }
-    }
-  }, 60 * 1000);
-}
-
-/* ─────────────────────────────────────────
-   BILDIRISHNOMALAR SOZLASH
-───────────────────────────────────────── */
-
-async function setupNotifications() {
-  const settings = Storage.getSettings();
-  if (!settings.notificationsEnabled) return;
-
-  const times = Storage.getPrayerTimes();
-  if (times?.tahajjud) {
-    Notifications.scheduleTahajjudReminder(
-      times.tahajjud,
-      settings.notifMinutesBefore || 30
-    );
-  }
-}
-
-/* ─────────────────────────────────────────
-   YULDUZLAR KANVASI
-───────────────────────────────────────── */
-
-function initStarsCanvas() {
-  const canvas = $('#stars-canvas');
-  if (!canvas) return;
-
-  const ctx = canvas.getContext('2d');
-  let stars  = [];
-  let W, H;
-
-  function resize() {
-    W = canvas.width  = window.innerWidth;
-    H = canvas.height = window.innerHeight;
-    createStars();
-  }
-
-  function createStars() {
-    stars = [];
-    const count = Math.floor((W * H) / 4000);
-    for (let i = 0; i < count; i++) {
-      stars.push({
-        x:     Math.random() * W,
-        y:     Math.random() * H,
-        r:     Math.random() * 1.2 + 0.2,
-        alpha: Math.random(),
-        speed: Math.random() * 0.005 + 0.002,
-        phase: Math.random() * Math.PI * 2,
-      });
-    }
-  }
-
-  function drawStars(ts) {
-    ctx.clearRect(0, 0, W, H);
-    stars.forEach(s => {
-      s.alpha = 0.3 + 0.7 * Math.abs(Math.sin(ts * s.speed + s.phase));
-      ctx.beginPath();
-      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(240,220,150,${s.alpha * 0.6})`;
-      ctx.fill();
-    });
-    requestAnimationFrame(drawStars);
-  }
-
-  resize();
-  window.addEventListener('resize', resize);
-  requestAnimationFrame(drawStars);
-}
-
-/* ─────────────────────────────────────────
-   HODISALAR ULASH (Event Binding)
-───────────────────────────────────────── */
-
-function bindEvents() {
-
-  /* ─── Onboarding ─── */
-  if (EL.btnObNext) {
-    EL.btnObNext.addEventListener('click', nextObSlide);
-  }
-
-  EL.obDots.forEach(dot => {
-    dot.addEventListener('click', () => {
-      const idx = parseInt(dot.dataset.index);
-      _obSlide = idx;
-      showObSlide(idx);
-    });
-  });
-
-  if (EL.btnStart) {
-    EL.btnStart.addEventListener('click', startChallenge);
-  }
-
-  /* ─── Navigatsiya ─── */
-  EL.navBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      const screen = btn.dataset.screen;
-      if (screen) showScreen(screen);
-    });
-  });
-
-  /* ─── Tasdiqlash tugmasi ─── */
-  if (EL.btnConfirm) {
-    EL.btnConfirm.addEventListener('click', handleConfirmTahajjud);
-  }
-
-  /* ─── Ilhom ekrani ─── */
-  if (EL.btnNextQuote) {
-    EL.btnNextQuote.addEventListener('click', () => {
-      AppState.nextQuote();
-      updateMotivationHero(true);
-    });
-  }
-
-  /* ─── Sozlamalar ─── */
-  if (EL.btnManualReset) {
-    EL.btnManualReset.addEventListener('click', promptManualReset);
-  }
-
-  if (EL.notifToggle) {
-    EL.notifToggle.addEventListener('change', async (e) => {
-      const enabled = e.target.checked;
-      Storage.updateSetting('notificationsEnabled', enabled);
-
-      if (enabled) {
-        const perm = await Notifications.requestPermission();
-        if (perm === 'granted') {
-          const times = Storage.getPrayerTimes();
-          const settings = Storage.getSettings();
-          Notifications.scheduleTahajjudReminder(times.tahajjud, settings.notifMinutesBefore);
-          Notifications.sendTest();
-          showToast('🔔 Bildirishnomalar yoqildi!', 'gold');
-        } else {
-          EL.notifToggle.checked = false;
-          Storage.updateSetting('notificationsEnabled', false);
-          showToast('⚠️ Brauzer bildirishnomaga ruxsat bermadi', 'danger');
-        }
-      } else {
-        Notifications.cancelAll();
-        showToast('🔕 Bildirishnomalar o\'chirildi', 'default');
-      }
-    });
-  }
-
-  if (EL.silentToggle) {
-    EL.silentToggle.addEventListener('change', (e) => {
-      Storage.updateSetting('silentMode', e.target.checked);
-      showToast(e.target.checked ? '🌙 Sokin rejim yoqildi' : '🔔 Ovozli rejim yoqildi');
-    });
-  }
-
-  /* ─── Modal ─── */
-  if (EL.modalCancel) {
-    EL.modalCancel.addEventListener('click', hideModal);
-  }
-
-  if (EL.modalConfirm) {
-    EL.modalConfirm.addEventListener('click', () => {
-      hideModal();
-      if (_modalCallback) _modalCallback();
-    });
-  }
-
-  if (EL.modalOverlay) {
-    EL.modalOverlay.addEventListener('click', (e) => {
-      if (e.target === EL.modalOverlay) hideModal();
-    });
-  }
-
-  /* ─── Success overlay – bosib yopish ─── */
-  if (EL.successOverlay) {
-    EL.successOverlay.addEventListener('click', () => {
-      EL.successOverlay.classList.add('hidden');
-      renderHome();
-    });
-  }
-
-  /* ─── Swipe navigatsiyasi (mobile uchun) ─── */
-  initSwipeNavigation();
-
-  /* ─── Visibility change – vaqt yangilash ─── */
-  document.addEventListener('visibilitychange', async () => {
-    if (!document.hidden) {
-      /* Ilova qaytib ochilganda */
-      const times = await PrayerTimes.fetchTimes();
-      AppState.set({ prayerTimes: times });
-      updateTimeStatus();
-      updatePrayerTimesDisplay();
-
-      /* O'tkazilgan kechani tekshirish */
-      await checkMissedNight();
-
-      /* Joriy ekranni qayta render */
-      const screen = AppState.get('currentScreen');
-      if (screen === 'home') renderHome();
-    }
-  });
-}
-
-/* ─────────────────────────────────────────
-   SWIPE NAVIGATSIYA (mobile)
-───────────────────────────────────────── */
-
-function initSwipeNavigation() {
-  const screens = ['home', 'calendar', 'motivation', 'settings'];
-  let touchStartX = 0;
-  let touchStartY = 0;
-
-  document.addEventListener('touchstart', (e) => {
-    touchStartX = e.touches[0].clientX;
-    touchStartY = e.touches[0].clientY;
-  }, { passive: true });
-
-  document.addEventListener('touchend', (e) => {
-    const dx = e.changedTouches[0].clientX - touchStartX;
-    const dy = e.changedTouches[0].clientY - touchStartY;
-
-    /* Faqat gorizontal swipe (vertikal scroll emas) */
+/* ═══════════════════════════════════════════════════
+   SWIPE NAVIGATION
+═══════════════════════════════════════════════════ */
+function initSwipe(){
+  const screens = ['home','calendar','motivation','settings'];
+  let sx = 0, sy = 0;
+  document.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive:true });
+  document.addEventListener('touchend',   e => {
+    const dx = e.changedTouches[0].clientX - sx;
+    const dy = e.changedTouches[0].clientY - sy;
     if (Math.abs(dx) < 60 || Math.abs(dy) > 80) return;
+    const idx = screens.indexOf(curScreen); if (idx === -1) return;
+    if (dx < 0 && idx < screens.length-1) showScreen(screens[idx+1]);
+    else if (dx > 0 && idx > 0)           showScreen(screens[idx-1]);
+  }, { passive:true });
+}
 
-    const current = AppState.get('currentScreen');
-    const idx = screens.indexOf(current);
-    if (idx === -1) return;
+/* ═══════════════════════════════════════════════════
+   MAIN INIT
+═══════════════════════════════════════════════════ */
+async function init(){
+  initStars();
+  qIdx = ST.getQIdx();
+  initCityPicker();
 
-    if (dx < 0 && idx < screens.length - 1) {
-      showScreen(screens[idx + 1]);
-    } else if (dx > 0 && idx > 0) {
-      showScreen(screens[idx - 1]);
+  // Shahar tanlanishini kutish
+  const waitCityPicked = () => new Promise(res => {
+    if (ST.get(K.CITY_CHOSEN)) return res();
+    const iv = setInterval(() => { if (ST.get(K.CITY_CHOSEN)){ clearInterval(iv); res(); } }, 200);
+  });
+  await waitCityPicked();
+
+  const times = await fetchPrayer();
+  const c     = ST.getChallenge();
+  if (c.isActive && c.currentStreak > 0) await checkMissedNight();
+
+  if (!ST.get(K.ONBOARDED)){ showScreen('onboarding'); initOnboarding(); }
+  else { $('bottom-nav').classList.remove('hidden'); showScreen('home'); }
+
+  // Bildirishnomalar
+  const s = ST.getSettings();
+  if (s.notif && times.tahajjud) Notif.schedule(times.tahajjud, s.notifMin);
+
+  // Daqiqalik tekshiruv
+  setInterval(() => {
+    updateTimeBar();
+    if (curScreen === 'home') updateConfirmBtn(ST.isTonightDone());
+    if (shouldReset()){ const cc = ST.getChallenge(); if (cc.currentStreak > 0) checkMissedNight(); }
+  }, 60000);
+
+  // ─── Events ───
+  $('btn-ob-next')?.addEventListener('click', () => { if (obIdx < 2){ obIdx++; showOb(obIdx); } });
+  document.querySelectorAll('.ob-dot').forEach(d =>
+    d.addEventListener('click', () => { obIdx = parseInt(d.dataset.i); showOb(obIdx); })
+  );
+  $('btn-start')?.addEventListener('click', startChallenge);
+  document.querySelectorAll('.nav-btn').forEach(b =>
+    b.addEventListener('click', () => { const sc = b.dataset.screen; if (sc) showScreen(sc); })
+  );
+  $('btn-confirm')?.addEventListener('click', handleConfirm);
+  $('btn-next-q')?.addEventListener('click', () => {
+    qIdx = (qIdx + 1) % QUOTES.length; ST.saveQIdx(qIdx);
+    const hero = $('mot-hero');
+    hero.classList.add('mhero--fade');
+    setTimeout(() => {
+      fillMotHero(QUOTES[qIdx]);
+      hero.classList.remove('mhero--fade');
+    }, 250);
+  });
+  $('btn-reset')?.addEventListener('click', promptReset);
+  $('modal-cancel')?.addEventListener('click', hideModal);
+  $('modal-confirm')?.addEventListener('click', () => { hideModal(); if (_modalCb) _modalCb(); });
+  $('modal-ov')?.addEventListener('click', e => { if (e.target === $('modal-ov')) hideModal(); });
+  $('success-ov')?.addEventListener('click', () => { $('success-ov').classList.add('hidden'); renderHome(); });
+  $('notif-tog')?.addEventListener('change', async e => {
+    const on = e.target.checked; ST.saveSetting('notif', on);
+    if (on){
+      const p = await Notif.req();
+      if (p === 'granted'){
+        const t = ST.getPrayer(); const s = ST.getSettings();
+        Notif.schedule(t.tahajjud, s.notifMin); Notif.test();
+        showToast('🔔 Notifications enabled!', 'toast-g');
+      } else { e.target.checked = false; ST.saveSetting('notif', false); showToast('⚠️ Browser denied notification permission','toast-err'); }
+    } else { Notif.cancelAll(); showToast('🔕 Notifications disabled'); }
+  });
+  $('silent-tog')?.addEventListener('change', e => {
+    ST.saveSetting('silent', e.target.checked);
+    showToast(e.target.checked ? '🌙 Silent mode on' : '🔔 Sound mode on');
+  });
+  document.addEventListener('visibilitychange', async () => {
+    if (!document.hidden){
+      const t = await fetchPrayer();
+      updatePrayerDisplay(); updateTimeBar(); await checkMissedNight();
+      if (curScreen === 'home') renderHome();
     }
-  }, { passive: true });
+  });
+  initSwipe();
 }
 
-/* ─────────────────────────────────────────
-   ILOVANI ISHGA TUSHURISH
-───────────────────────────────────────── */
-
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initApp);
-} else {
-  initApp();
-}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();

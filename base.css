@@ -1,197 +1,79 @@
-/* ═══════════════════════════════════════════════════════════════
-   css/base.css  –  Reset, tipografiya, asosiy layout
-═══════════════════════════════════════════════════════════════ */
+/* ═══════════════════════════════════════════════════
+   RESET & BASE — base.css
+═══════════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{height:100%;font-size:16px}
+body{
+  min-height:100dvh;height:100%;
+  background:var(--bg0);color:var(--txt0);
+  font-family:var(--f-body);font-size:1rem;line-height:1.6;
+  overflow:hidden;-webkit-font-smoothing:antialiased;
+  display:flex;align-items:center;justify-content:center;
+  -webkit-user-select:none;user-select:none;
+}
+img,svg{display:block;max-width:100%}
+button{cursor:pointer;border:none;background:none;font-family:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+ul,ol{list-style:none}
+input,select,textarea{font-family:inherit}
+::-webkit-scrollbar{width:2px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--gold-s);border-radius:var(--rf)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:var(--r1)}
 
-/* ──────────────────────────────────────
-   RESET
-────────────────────────────────────── */
-*, *::before, *::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  -webkit-tap-highlight-color: transparent;
-  -webkit-touch-callout: none;
+/* Stars Canvas */
+#stars-canvas{
+  position:fixed;inset:0;width:100%;height:100%;
+  pointer-events:none;z-index:0;opacity:.65;
 }
 
-html {
-  height: 100%;
-  font-size: 16px;
-  scroll-behavior: smooth;
+/* App Shell */
+#app{
+  position:relative;width:100%;max-width:var(--max);
+  height:100dvh;margin:0 auto;overflow:hidden;
+  background:var(--bg1);z-index:1;
+  box-shadow:0 0 0 1px var(--b0),0 0 100px rgba(0,0,0,.9);
 }
 
-body {
-  height: 100%;
-  min-height: 100vh;
-  background-color: var(--c-bg-1);
-  color: var(--c-text-primary);
-  font-family: var(--font-sans);
-  font-size: var(--fs-base);
-  line-height: 1.6;
-  overflow: hidden;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  user-select: none;
+/* Lantern background – fixed inside #app */
+#app::before{
+  content:'';
+  position:absolute;inset:0;
+  background:
+    linear-gradient(to bottom,
+      rgba(5,8,15,.55) 0%,
+      rgba(5,8,15,.30) 38%,
+      rgba(5,8,15,.65) 68%,
+      rgba(5,8,15,.92) 100%
+    ),
+    url('lantern-bg.png') center 40% / cover no-repeat;
+  z-index:0;
+  pointer-events:none;
 }
 
-img, svg { display: block; max-width: 100%; }
-button { cursor: pointer; border: none; background: none; font-family: inherit; }
-a { color: inherit; text-decoration: none; }
-ul, ol { list-style: none; }
-input, textarea, select { font-family: inherit; }
-
-/* ──────────────────────────────────────
-   SCROLLBAR
-────────────────────────────────────── */
-::-webkit-scrollbar { width: 3px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb {
-  background: var(--c-gold-soft);
-  border-radius: var(--r-full);
+/* Elements that need to stack above the lantern ::before pseudo-element */
+.screen-body,#bottom-nav,
+#modal-ov,#toast,#reset-ov,#success-ov,
+#city-picker-overlay{
+  position:relative;
 }
 
-/* ──────────────────────────────────────
-   YULDUZLAR KANVASI
-────────────────────────────────────── */
-#stars-canvas {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: var(--z-bg);
-  opacity: 0.7;
+/* Screens */
+.screen{
+  position:absolute;inset:0;width:100%;height:100%;
+  overflow-y:auto;overflow-x:hidden;
+  opacity:0;pointer-events:none;
+  transition:opacity .3s var(--ease);
+  z-index:1;overscroll-behavior:contain;
+}
+.screen.active{opacity:1;pointer-events:all}
+.screen-body{
+  padding:16px 16px calc(var(--nav) + 24px + env(safe-area-inset-bottom,0px));
+  min-height:100%;
 }
 
-/* ──────────────────────────────────────
-   APP KONTEYNER
-────────────────────────────────────── */
-#app {
-  position: relative;
-  width: 100%;
-  max-width: var(--app-max-width);
-  height: 100vh;
-  margin: 0 auto;
-  overflow: hidden;
-  background: var(--c-bg-1);
-  /* Yon tomonlarda ozgina soya */
-  box-shadow: 0 0 80px rgba(0,0,0,0.8);
-}
+/* Reduced motion */
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
-/* ──────────────────────────────────────
-   EKRANLAR (SCREENS)
-────────────────────────────────────── */
-.screen {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow-y: auto;
-  overflow-x: hidden;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--ease-normal);
-  z-index: var(--z-screen);
-}
-
-.screen.active {
-  opacity: 1;
-  pointer-events: all;
-}
-
-/* Ekran ichidagi kontent */
-.screen-content {
-  padding: var(--screen-padding);
-  padding-bottom: calc(var(--nav-height) + var(--sp-6));
-  min-height: 100%;
-}
-
-/* ──────────────────────────────────────
-   TIPOGRAFIYA
-────────────────────────────────────── */
-h1, h2, h3 {
-  font-family: var(--font-serif);
-  color: var(--c-text-primary);
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-}
-
-h1 { font-size: var(--fs-4xl); }
-h2 { font-size: var(--fs-2xl); }
-h3 { font-size: var(--fs-xl); }
-h4 { font-size: var(--fs-lg); font-family: var(--font-sans); font-weight: 600; }
-
-p {
-  color: var(--c-text-secondary);
-  line-height: 1.75;
-}
-
-.gold-text { color: var(--c-gold); }
-.danger-text { color: var(--c-danger); }
-.success-text { color: var(--c-success); }
-.muted-text { color: var(--c-text-muted); font-size: var(--fs-sm); }
-
-/* ──────────────────────────────────────
-   PAGE HEADER (ekran sarlavhasi)
-────────────────────────────────────── */
-.page-header {
-  padding-top: var(--sp-4);
-  padding-bottom: var(--sp-6);
-  border-bottom: 1px solid var(--c-border);
-  margin-bottom: var(--sp-6);
-}
-
-.page-header h2 { margin-bottom: var(--sp-1); }
-
-.page-subtitle {
-  font-size: var(--fs-sm);
-  color: var(--c-text-muted);
-}
-
-/* ──────────────────────────────────────
-   BO'LIM SARLAVHASI
-────────────────────────────────────── */
-.section-title {
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--c-text-muted);
-  margin-bottom: var(--sp-3);
-  padding-left: var(--sp-1);
-}
-
-/* ──────────────────────────────────────
-   UTILITY CLASSES
-────────────────────────────────────── */
-.hidden { display: none !important; }
-.invisible { visibility: hidden; }
-.flex { display: flex; }
-.flex-col { flex-direction: column; }
-.items-center { align-items: center; }
-.justify-center { justify-content: center; }
-.gap-2 { gap: var(--sp-2); }
-.gap-4 { gap: var(--sp-4); }
-.text-center { text-align: center; }
-.w-full { width: 100%; }
-
-/* ──────────────────────────────────────
-   SEPARATOR
-────────────────────────────────────── */
-.separator {
-  height: 1px;
-  background: var(--c-border);
-  margin: var(--sp-4) 0;
-}
-
-/* ──────────────────────────────────────
-   ARABCHA MATN
-────────────────────────────────────── */
-.arabic-text {
-  font-family: var(--font-arabic);
-  direction: rtl;
-  text-align: center;
-  font-size: var(--fs-xl);
-  color: var(--c-gold-light);
-  line-height: 2;
-  letter-spacing: 0.05em;
-}
+/* Global utility */
+.hidden{display:none!important}
