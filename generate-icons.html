@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8"/>
+<title>90 Kecha – Icon Generator</title>
+<style>
+  body{font-family:system-ui,sans-serif;background:#05080f;color:#ede3d0;padding:32px;display:flex;flex-direction:column;align-items:center;gap:24px}
+  h1{color:#c9943a;font-size:1.4rem;margin-bottom:0}
+  p{color:#9da4b8;font-size:.9rem;margin:0}
+  .grid{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin-top:16px}
+  .card{background:#111827;border:1px solid rgba(201,148,58,.2);border-radius:12px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:10px}
+  .size-label{font-size:.75rem;color:#9da4b8;font-family:monospace}
+  button{margin-top:4px;padding:7px 16px;background:linear-gradient(135deg,#e8b85e,#c9943a);color:#1a0d00;border:none;border-radius:8px;cursor:pointer;font-size:.8rem;font-weight:700}
+  button:hover{opacity:.88}
+  #gen-all{padding:13px 32px;font-size:1rem;border-radius:10px;margin-bottom:8px}
+</style>
+</head>
+<body>
+<h1>🌙 90 Kecha — Icon Generator</h1>
+<p>Barcha kerakli ikonka o'lchamlarini avtomatik yarating va yuklab oling.</p>
+<button id="gen-all" onclick="generateAll()">⬇ Barcha ikonkalarni yaratish</button>
+<div class="grid" id="grid"></div>
+
+<script>
+const SIZES = [
+  { size:48,   name:'icon-48',            label:'Android mdpi'     },
+  { size:72,   name:'icon-72',            label:'Android hdpi'     },
+  { size:96,   name:'icon-96',            label:'Android xhdpi'    },
+  { size:144,  name:'icon-144',           label:'Android xxhdpi'   },
+  { size:192,  name:'icon-192',           label:'PWA / Android'    },
+  { size:512,  name:'icon-512',           label:'PWA / Store'      },
+  { size:192,  name:'icon-maskable-192',  label:'Maskable 192',    maskable:true },
+  { size:512,  name:'icon-maskable-512',  label:'Maskable 512',    maskable:true },
+  { size:1024, name:'icon-1024',          label:'App Store / Play' },
+  { size:180,  name:'apple-touch-icon',   label:'iOS Touch Icon'   },
+];
+
+const SVG_SRC = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="mg" cx="34%" cy="28%">
+      <stop offset="0%" stop-color="#fff8d0"/>
+      <stop offset="20%" stop-color="#ffd06a"/>
+      <stop offset="58%" stop-color="#c9943a"/>
+      <stop offset="100%" stop-color="#5c3d0e"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%">
+      <stop offset="0%" stop-color="#c9943a" stop-opacity=".5"/>
+      <stop offset="100%" stop-color="#c9943a" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="cm">
+      <circle cx="256" cy="256" r="148" fill="white"/>
+      <circle cx="310" cy="232" r="130" fill="black"/>
+    </mask>
+    <filter id="halo" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="22"/>
+    </filter>
+    <clipPath id="shape">
+      <rect width="512" height="512" rx="115" ry="115"/>
+    </clipPath>
+    <radialGradient id="bg-grad" cx="50%" cy="42%">
+      <stop offset="0%" stop-color="#0d1a2e"/>
+      <stop offset="100%" stop-color="#05080f"/>
+    </radialGradient>
+  </defs>
+  <g clip-path="url(#shape)">
+    <rect width="512" height="512" fill="#05080f"/>
+    <rect width="512" height="512" fill="url(#bg-grad)"/>
+    <circle cx="390" cy="96"  r="4.5" fill="#f5d08a" opacity=".85"/>
+    <circle cx="138" cy="78"  r="3.5" fill="#f5d08a" opacity=".65"/>
+    <circle cx="432" cy="194" r="3"   fill="#f5d08a" opacity=".70"/>
+    <circle cx="76"  cy="172" r="3.5" fill="#f5d08a" opacity=".55"/>
+    <circle cx="416" cy="390" r="3"   fill="#f5d08a" opacity=".60"/>
+    <circle cx="110" cy="390" r="2.5" fill="#f5d08a" opacity=".50"/>
+    <circle cx="62"  cy="300" r="2"   fill="#f5d08a" opacity=".40"/>
+    <circle cx="460" cy="300" r="2"   fill="#f5d08a" opacity=".45"/>
+    <circle cx="256" cy="256" r="178" fill="url(#glow)" filter="url(#halo)"/>
+    <circle cx="256" cy="256" r="148" fill="url(#mg)" opacity=".22"/>
+    <circle cx="256" cy="256" r="148" fill="url(#mg)" mask="url(#cm)"/>
+    <ellipse cx="222" cy="215" rx="44" ry="26" fill="white" opacity=".09"
+      transform="rotate(-22 222 215)" mask="url(#cm)"/>
+  </g>
+</svg>`;
+
+// Maskable icons need 20% safe zone (safe area is center 60%)
+const MASKABLE_SVG = SVG_SRC.replace('rx="115" ry="115"', 'rx="0" ry="0"');
+
+function renderIcon(spec) {
+  return new Promise(resolve => {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = spec.size;
+    const ctx = canvas.getContext('2d');
+    const src = spec.maskable ? MASKABLE_SVG : SVG_SRC;
+    const blob = new Blob([src], { type: 'image/svg+xml' });
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.onload = () => {
+      ctx.drawImage(img, 0, 0, spec.size, spec.size);
+      URL.revokeObjectURL(url);
+      resolve(canvas);
+    };
+    img.src = url;
+  });
+}
+
+async function generateAll() {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  for (const spec of SIZES) {
+    const canvas = await renderIcon(spec);
+    const card = document.createElement('div');
+    card.className = 'card';
+    const preview = document.createElement('canvas');
+    const previewSize = Math.min(spec.size, 96);
+    preview.width = preview.height = previewSize;
+    const pCtx = preview.getContext('2d');
+    pCtx.drawImage(canvas, 0, 0, previewSize, previewSize);
+    const btn = document.createElement('button');
+    btn.textContent = `⬇ ${spec.size}×${spec.size}`;
+    btn.onclick = () => {
+      const a = document.createElement('a');
+      a.download = spec.name + '.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    };
+    const lbl = document.createElement('div');
+    lbl.className = 'size-label';
+    lbl.textContent = spec.label;
+    card.append(preview, lbl, btn);
+    grid.appendChild(card);
+  }
+}
+// Auto-generate on load
+window.addEventListener('load', generateAll);
+</script>
+</body>
+</html>

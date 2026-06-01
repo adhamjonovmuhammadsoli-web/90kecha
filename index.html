@@ -6,6 +6,14 @@
 <meta name="theme-color" content="#05080f"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="90 Kecha"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="application-name" content="90 Kecha"/>
+<meta name="description" content="Tahajjud ibodatini 90 kecha davomida mustahkamlang. Har kecha Alloh bilan."/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icons/icon-192.png"/>
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"/>
+<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png"/>
 <title>90 Kecha – Tahajjud Safari</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"/>
@@ -20,24 +28,6 @@
 <body>
 <canvas id="stars-canvas" aria-hidden="true"></canvas>
 
-<!-- ══════════════════════ CITY PICKER OVERLAY ══════════════════════ -->
-<div id="city-picker-overlay">
-  <div class="cp-logo">90 Kecha</div>
-  <div class="cp-sub">Tahajjud Safari – Har kecha Alloh bilan</div>
-  <div class="cp-box">
-    <div class="cp-title">📍 Shahringizni tanlang</div>
-    <label class="cp-label" for="cp-region">Viloyat</label>
-    <select id="cp-region" class="cp-select">
-      <option value="">— Viloyat tanlang —</option>
-    </select>
-    <label class="cp-label" for="cp-city">Shahar / Tuman</label>
-    <select id="cp-city" class="cp-select" disabled>
-      <option value="">— Avval viloyat tanlang —</option>
-    </select>
-    <button id="cp-confirm" class="cp-btn" disabled>Davom etish →</button>
-  </div>
-  <div class="cp-skip" id="cp-skip" role="button" tabindex="0">Toshkent (shahar) bilan davom etish</div>
-</div>
 
 <div id="app">
 
@@ -112,9 +102,9 @@
       </div>
       <h2 class="ob-h ob-h--sm"><span class="e">Muhim</span> <span class="g">Qoida</span></h2>
       <div class="ob-warn-box">
-        <p class="ob-warn-text">"Agar bir kecha tark etilsa, 90 kunlik safar <strong>boshidan boshlanadi.</strong>"</p>
+        <p class="ob-warn-text">"Har kecha Tahajjud o'qib, <strong>tasdiqlash tugmasini bosing.</strong> O'tkazib yuborilgan kunlar hisoblanmaydi — faqat bajarilgan kechalar."</p>
       </div>
-      <p class="ob-p ob-p--act">Bu qoida sizni chinakam intizomga undaydi. Hech bir kechani o'tkazib yubormang.</p>
+      <p class="ob-p ob-p--act">Har kecha tasdiqlang va 90 ta bajarilgan kechaga eting. Alloh muvaffaqiyat bersin!</p>
       <button id="btn-start" class="ob-start">🌙 &nbsp;Safarni Boshlash</button>
     </div>
 
@@ -431,5 +421,15 @@
 <script type="module" src="prayer.js"></script>
 <script type="module" src="state.js"></script>
 <script type="module" src="storage.js"></script>
+<script type="module" src="sv.js"></script>
+<!-- Service Worker registration (PWA offline support) -->
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js', { scope: '/' })
+        .catch(err => console.warn('[SW] Registration failed:', err));
+    });
+  }
+</script>
 </body>
 </html>

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">90 Kecha</string>
+    <string name="title_activity_main">90 Kecha</string>
+    <string name="package_name">uz.kecha90.tahajjud</string>
+    <string name="custom_url_scheme">uz.kecha90.tahajjud</string>
+</resources>

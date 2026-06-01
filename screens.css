@@ -59,7 +59,7 @@
   animation:pulseSoft 2.5s ease-in-out infinite;
 }
 .btn-confirm::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.1) 0%,transparent 55%);pointer-events:none}
-.btn-confirm:disabled{background:var(--bg3);color:var(--txt2);box-shadow:none;border:1px solid var(--b0);animation:none}
+.btn-confirm:disabled{background:var(--bg3);color:var(--txt2);box-shadow:none;border:1px solid var(--b0);animation:none;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .btn-confirm:not(:disabled):active{transform:scale(.97)}
 .btn-confirm:not(:disabled):hover{box-shadow:0 6px 36px var(--gold-g)}
 .bc-icon{font-size:1.8rem;line-height:1;filter:drop-shadow(0 0 10px rgba(255,210,80,.7))}
@@ -88,13 +88,13 @@
    CALENDAR SCREEN
 ═══════════════════════════════════════════════════ */
 .stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
-.stat-c{background:var(--bg3);border:1px solid var(--b0);border-radius:var(--r3);padding:14px 8px;text-align:center}
+.stat-c{background:var(--bg3);border:1px solid var(--b0);border-radius:var(--r3);padding:14px 8px;text-align:center;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .stat-c.g-bdr{border-color:var(--b1);box-shadow:0 0 16px var(--gold-f)}
 .stat-n{font-family:var(--f-serif);font-size:1.9rem;font-weight:700;color:var(--txt0);line-height:1}
 .stat-n.g{color:var(--gold)}
 .stat-l{font-size:.68rem;color:var(--txt2);font-family:var(--f-mono);letter-spacing:.06em;text-transform:uppercase;margin-top:4px}
 .cal-grid-wrap{margin-bottom:16px}
-.cal-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;padding:16px;background:var(--bg3);border:1px solid var(--b0);border-radius:var(--r3)}
+.cal-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;padding:16px;background:var(--bg3);border:1px solid var(--b0);border-radius:var(--r3);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:var(--r1);font-size:.7rem;font-weight:700;font-family:var(--f-mono);cursor:default;transition:transform .2s;animation:calIn .3s var(--bounce) both;animation-delay:var(--dd,0ms)}
 .cal-day:hover{transform:scale(1.15)}
 .cal-day.done{background:var(--ok-bg);color:var(--ok);border:1px solid rgba(61,184,122,.3);box-shadow:0 0 8px var(--ok-g);animation:calIn .3s var(--bounce) both,doneGlow 2.5s ease-in-out infinite;animation-delay:var(--dd,0ms),0s}
@@ -136,7 +136,7 @@
 /* ═══════════════════════════════════════════════════
    SETTINGS SCREEN
 ═══════════════════════════════════════════════════ */
-.s-profile{background:linear-gradient(135deg,var(--bg3),var(--bg2));border:1px solid var(--b0);border-radius:var(--r4);padding:20px;margin-bottom:18px;display:flex;align-items:center;gap:14px;position:relative;overflow:hidden}
+.s-profile{background:linear-gradient(135deg,var(--bg3),var(--bg2));border:1px solid var(--b0);border-radius:var(--r4);padding:20px;margin-bottom:18px;display:flex;align-items:center;gap:14px;position:relative;overflow:hidden;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 .s-profile::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 0% 50%,var(--gold-f),transparent 60%);pointer-events:none}
 .s-moon-icon{font-size:2.4rem;flex-shrink:0}
 .s-p-info{flex:1;min-width:0}
@@ -146,7 +146,7 @@
 .s-p-start{font-size:.72rem;color:var(--txt2);font-family:var(--f-mono)}
 .s-sec{margin-bottom:20px}
 .s-sec-title{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--txt2);font-family:var(--f-mono);padding:0 2px;margin-bottom:8px}
-.s-item{display:flex;align-items:center;gap:12px;background:var(--bg3);border:1px solid var(--b2);border-radius:var(--r2);padding:14px 16px;margin-bottom:8px;transition:border-color .2s}
+.s-item{display:flex;align-items:center;gap:12px;background:var(--bg3);border:1px solid var(--b2);border-radius:var(--r2);padding:14px 16px;margin-bottom:8px;transition:border-color .2s;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .s-item:hover{border-color:var(--b0)}
 .s-item-icon{width:36px;height:36px;border-radius:var(--r1);background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
 .s-item-body{flex:1;min-width:0}

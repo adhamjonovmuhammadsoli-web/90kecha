@@ -21,10 +21,10 @@ input,select,textarea{font-family:inherit}
 ::-webkit-scrollbar-thumb{background:var(--gold-s);border-radius:var(--rf)}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:var(--r1)}
 
-/* Stars Canvas */
+/* Stars Canvas — absolute inside #app, above lantern ::before (z-index:0) */
 #stars-canvas{
-  position:fixed;inset:0;width:100%;height:100%;
-  pointer-events:none;z-index:0;opacity:.65;
+  position:absolute;inset:0;width:100%;height:100%;
+  pointer-events:none;z-index:1;opacity:.45;
 }
 
 /* App Shell */
@@ -53,8 +53,7 @@ input,select,textarea{font-family:inherit}
 
 /* Elements that need to stack above the lantern ::before pseudo-element */
 .screen-body,#bottom-nav,
-#modal-ov,#toast,#reset-ov,#success-ov,
-#city-picker-overlay{
+#modal-ov,#toast,#reset-ov,#success-ov{
   position:relative;
 }
 

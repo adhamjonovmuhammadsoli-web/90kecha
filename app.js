@@ -78,39 +78,6 @@ function showScreen(name){
 }
 
 /* ═══════════════════════════════════════════════════
-   CITY PICKER (first launch)
-═══════════════════════════════════════════════════ */
-function initCityPicker(){
-  const ov = $('city-picker-overlay');
-  if (ST.get(K.CITY_CHOSEN)) { ov.classList.add('hidden'); return; }
-  const rSel = $('cp-region'), cSel = $('cp-city'), btn = $('cp-confirm');
-  REGIONS.forEach(r => { const o = document.createElement('option'); o.value = r; o.textContent = r; rSel.appendChild(o); });
-  rSel.addEventListener('change', () => {
-    const reg = rSel.value;
-    cSel.innerHTML = '<option value="">— Shahar tanlang —</option>';
-    cSel.disabled = !reg; btn.disabled = true;
-    if (!reg) return;
-    CITIES.filter(c => c.region === reg).forEach(c => {
-      const o = document.createElement('option');
-      o.value = c.slug; o.dataset.name = c.name; o.dataset.region = c.region; o.textContent = c.name;
-      cSel.appendChild(o);
-    });
-    cSel.disabled = false;
-  });
-  cSel.addEventListener('change', () => { btn.disabled = !cSel.value; });
-  btn.addEventListener('click', () => {
-    const slug = cSel.value; if (!slug) return;
-    const name   = cSel.selectedOptions[0]?.dataset.name || slug;
-    const region = rSel.value;
-    ST.set(K.SETTINGS, { ...ST.getSettings(), citySlug: slug, cityName: name, cityRegion: region });
-    ST.rm(K.PRAYER);
-    ST.set(K.CITY_CHOSEN, true);
-    ov.classList.add('hidden');
-  });
-  $('cp-skip').addEventListener('click', () => { ST.set(K.CITY_CHOSEN, true); ov.classList.add('hidden'); });
-}
-
-/* ═══════════════════════════════════════════════════
    ONBOARDING
 ═══════════════════════════════════════════════════ */
 let obIdx = 0;
@@ -139,7 +106,7 @@ function showOb(idx){
 
 async function startChallenge(){
   ST.set(K.ONBOARDED, true);
-  if (!ST.getChallenge().isActive) ST.startChallenge();
+  ST.startChallenge(); // Har doim yangi safar 0 dan boshlaydi
   const perm = await Notif.req();
   if (perm === 'granted'){
     const p = ST.getPrayer(); const s = ST.getSettings();
@@ -276,7 +243,6 @@ function renderCalendar(){
     if (startDate){ const d = new Date(startDate); d.setDate(d.getDate() + day - 1); dateStr = d.toISOString().slice(0,10); }
     if (dateStr && c.completedNights?.includes(dateStr)){ cell.classList.add('done');   cell.textContent = '✓'; }
     else if (dateStr === today)                          { cell.classList.add('today');  cell.textContent = day; }
-    else if (dateStr && dateStr < today && c.isActive)  { cell.classList.add('missed'); cell.textContent = '✗'; }
     else                                                 { cell.classList.add('future'); cell.textContent = day; }
     cell.style.setProperty('--dd', `${(day-1)*7}ms`);
     grid.appendChild(cell);
@@ -402,18 +368,17 @@ function initSwipe(){
 async function init(){
   initStars();
   qIdx = ST.getQIdx();
-  initCityPicker();
 
-  // Shahar tanlanishini kutish
-  const waitCityPicked = () => new Promise(res => {
-    if (ST.get(K.CITY_CHOSEN)) return res();
-    const iv = setInterval(() => { if (ST.get(K.CITY_CHOSEN)){ clearInterval(iv); res(); } }, 200);
-  });
-  await waitCityPicked();
+  // Default shahar (Toshkent) — city picker olib tashlandi
+  if (!ST.get(K.CITY_CHOSEN)){
+    ST.set(K.CITY_CHOSEN, true);
+    // Agar sozlamalar bo'lmasa Toshkentni standart sifatida o'rnatish
+    const s = ST.getSettings();
+    if (!s.citySlug) ST.set(K.SETTINGS, { ...s, citySlug:'toshkent', cityName:'Toshkent (shahar)', cityRegion:'Toshkent shahri' });
+  }
 
   const times = await fetchPrayer();
   const c     = ST.getChallenge();
-  if (c.isActive && c.currentStreak > 0) await checkMissedNight();
 
   if (!ST.get(K.ONBOARDED)){ showScreen('onboarding'); initOnboarding(); }
   else { $('bottom-nav').classList.remove('hidden'); showScreen('home'); }
@@ -426,7 +391,6 @@ async function init(){
   setInterval(() => {
     updateTimeBar();
     if (curScreen === 'home') updateConfirmBtn(ST.isTonightDone());
-    if (shouldReset()){ const cc = ST.getChallenge(); if (cc.currentStreak > 0) checkMissedNight(); }
   }, 60000);
 
   // ─── Events ───
@@ -471,7 +435,7 @@ async function init(){
   document.addEventListener('visibilitychange', async () => {
     if (!document.hidden){
       const t = await fetchPrayer();
-      updatePrayerDisplay(); updateTimeBar(); await checkMissedNight();
+      updatePrayerDisplay(); updateTimeBar();
       if (curScreen === 'home') renderHome();
     }
   });

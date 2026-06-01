@@ -1,0 +1,47 @@
+{
+  "appId": "uz.kecha90.tahajjud",
+  "appName": "90 Kecha",
+  "webDir": ".",
+  "loggingBehavior": "production",
+  "server": {
+    "androidScheme": "https",
+    "allowNavigation": [
+      "namozvaqti.uz",
+      "fonts.googleapis.com",
+      "fonts.gstatic.com"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#05080f",
+    "overrideUserAgent": "90Kecha/1.0 Android"
+  },
+  "ios": {
+    "contentInset": "always",
+    "backgroundColor": "#05080f",
+    "overrideUserAgent": "90Kecha/1.0 iOS"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_moon",
+      "iconColor": "#C9943A",
+      "sound": "default"
+    },
+    "SplashScreen": {
+      "launchShowDuration": 2200,
+      "launchAutoHide": true,
+      "backgroundColor": "#05080f",
+      "iosSpinnerStyle": "small",
+      "spinnerColor": "#c9943a",
+      "showSpinner": false,
+      "androidScaleType": "CENTER_CROP",
+      "splashFullScreen": true,
+      "splashImmersive": true
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#05080f",
+      "overlaysWebView": false
+    }
+  }
+}
