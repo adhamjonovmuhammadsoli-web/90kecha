@@ -89,7 +89,7 @@ function initOnboarding(){
   ob.addEventListener('touchend',   e => {
     const dx = e.changedTouches[0].clientX - tx;
     if (Math.abs(dx) < 50) return;
-    if (dx < 0 && obIdx < 2) { obIdx++; showOb(obIdx); }
+    if (dx < 0 && obIdx < 1) { obIdx++; showOb(obIdx); }
     else if (dx > 0 && obIdx > 0) { obIdx--; showOb(obIdx); }
   }, { passive:true });
 }
@@ -101,12 +101,12 @@ function showOb(idx){
   });
   document.querySelectorAll('.ob-dot').forEach((d,i) => d.classList.toggle('active', i === idx));
   const btn = $('btn-ob-next');
-  if (btn) btn.classList.toggle('hidden', idx === 2);
+  if (btn) btn.classList.toggle('hidden', idx === 1);
 }
 
 async function startChallenge(){
   ST.set(K.ONBOARDED, true);
-  ST.startChallenge(); // Har doim yangi safar 0 dan boshlaydi
+  ST.startChallenge(); // har doim yangi safar, 0 dan boshlaydi
   const perm = await Notif.req();
   if (perm === 'granted'){
     const p = ST.getPrayer(); const s = ST.getSettings();
@@ -369,16 +369,14 @@ async function init(){
   initStars();
   qIdx = ST.getQIdx();
 
-  // Default shahar (Toshkent) — city picker olib tashlandi
+  // City picker olib tashlandi — Toshkent standart shahar
   if (!ST.get(K.CITY_CHOSEN)){
     ST.set(K.CITY_CHOSEN, true);
-    // Agar sozlamalar bo'lmasa Toshkentni standart sifatida o'rnatish
     const s = ST.getSettings();
     if (!s.citySlug) ST.set(K.SETTINGS, { ...s, citySlug:'toshkent', cityName:'Toshkent (shahar)', cityRegion:'Toshkent shahri' });
   }
 
   const times = await fetchPrayer();
-  const c     = ST.getChallenge();
 
   if (!ST.get(K.ONBOARDED)){ showScreen('onboarding'); initOnboarding(); }
   else { $('bottom-nav').classList.remove('hidden'); showScreen('home'); }
@@ -387,14 +385,14 @@ async function init(){
   const s = ST.getSettings();
   if (s.notif && times.tahajjud) Notif.schedule(times.tahajjud, s.notifMin);
 
-  // Daqiqalik tekshiruv
+  // Daqiqalik tekshiruv (missed night olib tashlandi)
   setInterval(() => {
     updateTimeBar();
     if (curScreen === 'home') updateConfirmBtn(ST.isTonightDone());
   }, 60000);
 
   // ─── Events ───
-  $('btn-ob-next')?.addEventListener('click', () => { if (obIdx < 2){ obIdx++; showOb(obIdx); } });
+  $('btn-ob-next')?.addEventListener('click', () => { if (obIdx < 1){ obIdx++; showOb(obIdx); } });
   document.querySelectorAll('.ob-dot').forEach(d =>
     d.addEventListener('click', () => { obIdx = parseInt(d.dataset.i); showOb(obIdx); })
   );
@@ -434,7 +432,7 @@ async function init(){
   });
   document.addEventListener('visibilitychange', async () => {
     if (!document.hidden){
-      const t = await fetchPrayer();
+      await fetchPrayer();
       updatePrayerDisplay(); updateTimeBar();
       if (curScreen === 'home') renderHome();
     }
